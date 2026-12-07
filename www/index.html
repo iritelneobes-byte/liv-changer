@@ -34,10 +34,10 @@ select,.opt{background:#0b0d11;color:var(--fg);border:1px solid var(--bd);border
   <input id="f" type="file">
   <span class="tag" id="fn"></span>
   <details style="margin-top:10px"><summary>Opsi format</summary>
-    <div class="row"><label class="opt"><input type="checkbox" id="swapFlag" checked> Balik byte flag</label>
+    <div class="row"><label class="opt"><input type="checkbox" id="swapFlag"> Balik byte flag</label>
     <label class="opt">Tanda &lt; &gt;
       <select id="bracket"><option value="own">baris sendiri</option><option value="same">sebaris di akhir</option></select></label></div>
-    <div class="tag">Kalau game menolak hasilnya, coba ubah dua opsi ini.</div>
+    <div class="tag">Default sudah sama dengan export game. Ubah hanya kalau hasil ditolak.</div>
   </details>
 </div>
 <div id="out"></div>
@@ -57,9 +57,9 @@ function render(){
     c.blocks.forEach(function(b,bi){
       var cap=b.role==='body'?1300:b.role==='window'?500:null;
       var txt=FRLivery.format(buf,b,opts), nm=(c.label+'_livery_'+b.role).replace(/[^\w\-]/g,'_')+'.txt';
-      var over=cap&&b.layers>cap;
+      var over=cap&&(b.layers-1)>cap;
       var w=document.createElement('div');
-      w.innerHTML='<div class="row"><b>Livery '+b.role+'</b><span class="tag">'+b.layers+' layer'+(cap?' / maks '+cap:'')+'</span>'+(over?'<span class="warn">melebihi batas</span>':'')+'</div>'
+      w.innerHTML='<div class="row"><b>Livery '+b.role+'</b><span class="tag">'+(b.layers-1)+' layer'+(cap?' / maks '+cap:'')+'</span>'+(over?'<span class="warn">melebihi batas</span>':'')+'</div>'
         +'<textarea readonly></textarea><div class="row"><button class="cp">Salin</button><button class="sec dl">Simpan .txt</button><span class="tag st"></span></div>';
       w.querySelector('textarea').value=txt;
       w.querySelector('.cp').onclick=function(){copy(txt,w.querySelector('textarea'),w.querySelector('.st'))};

@@ -76,13 +76,17 @@
     return (swap ? b + a : a + b).toUpperCase();
   }
 
-  /* opts: swapFlag (bool), bracket 'own' | 'same' */
+  /* Format sama dengan export game: grup pembungkus (root) dibuang,
+     flag ditulis apa adanya (tidak dibalik), < > di baris sendiri.
+     opts: swapFlag (bool, default false), bracket 'own' | 'same' */
   function format(buf, block, opts) {
     opts = opts || {};
-    var swapFlag = opts.swapFlag !== false, same = opts.bracket === 'same';
-    var u8 = new Uint8Array(buf), out = [];
-    block.ev.forEach(function (e) {
-      var ind = new Array(e.d * 4 + 1).join(' ');
+    var swapFlag = opts.swapFlag === true, same = opts.bracket === 'same';
+    var u8 = new Uint8Array(buf), out = [], ev = block.ev;
+    /* buang root: node pertama, open pertama, dan close terakhir */
+    var items = ev.slice(2, ev.length - 1);
+    items.forEach(function (e) {
+      var d = e.d - 1, ind = new Array(d * 4 + 1).join(' ');
       if (e.t === 'node') {
         var s = '';
         for (var k = 0; k < 12; k += 2) s += hex2(u8, e.p + k, true);
