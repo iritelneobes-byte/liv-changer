@@ -12,5 +12,8 @@ Ekstrak livery body & window dari replay FR Legends (.dat) jadi teks siap tempel
 Repo → **Settings → Pages → Source: GitHub Actions**. Setelah workflow **Deploy web** selesai, aplikasinya
 bisa dibuka di `https://USERNAME.github.io/NAMA-REPO/` dan bisa di-"Add to Home screen" (jalan offline setelah dibuka sekali).
 
+## Isi hasil
+Per mobil: livery body & window (format sama dengan export game), plus detail mobil dalam bahasa Indonesia: pemilik, model, mesin & kit, velg, cat, dan daftar part (body, interior, rem, suspensi, dll) lengkap dengan nama prefab aslinya.
+
 ## Pakai
 Pilih file replay → hasil tampil per mobil (body & window) → **Salin** → tempel di menu impor livery game.
