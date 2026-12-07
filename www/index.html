@@ -1,1 +1,92 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<link rel="manifest" href="manifest.json">
+<title>FR Livery Extractor</title>
+<style>
+:root{--bg:#0f1115;--card:#1a1d24;--fg:#e8eaee;--mut:#8b93a1;--acc:#ff5a36;--ok:#3ecf8e;--bd:#2a2f3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;padding:max(14px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
+h1{font-size:20px;margin:4px 0 2px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0}
+button,label.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-weight:600;cursor:pointer;display:inline-block}
+button.sec{background:#2a2f3a}
+button:disabled{opacity:.5}
+input[type=file]{display:none}
+textarea{width:100%;height:150px;background:#0b0d11;color:#cfe3ff;border:1px solid var(--bd);border-radius:10px;padding:8px;font:11px/1.35 ui-monospace,Menlo,monospace;white-space:pre;overflow:auto;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.tag{font-size:12px;color:var(--mut)}
+.ok{color:var(--ok)}.warn{color:#ffb020}
+details summary{cursor:pointer;color:var(--mut)}
+select,.opt{background:#0b0d11;color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:6px}
+</style>
+</head>
+<body>
+<h1>FR Livery Extractor</h1>
+<p class="sub">Replay FR Legends (.dat) → livery body &amp; window siap tempel. Semua diproses di HP, tanpa internet.</p>
 
+<div class="card">
+  <label class="btn" for="f">Pilih file replay</label>
+  <input id="f" type="file">
+  <span class="tag" id="fn"></span>
+  <details style="margin-top:10px"><summary>Opsi format</summary>
+    <div class="row"><label class="opt"><input type="checkbox" id="swapFlag" checked> Balik byte flag</label>
+    <label class="opt">Tanda &lt; &gt;
+      <select id="bracket"><option value="own">baris sendiri</option><option value="same">sebaris di akhir</option></select></label></div>
+    <div class="tag">Kalau game menolak hasilnya, coba ubah dua opsi ini.</div>
+  </details>
+</div>
+<div id="out"></div>
+
+<script src="parser.js"></script>
+<script>
+var buf=null,cars=[];
+var $=function(i){return document.getElementById(i)};
+function render(){
+  var o=$('out'); o.innerHTML='';
+  if(!buf) return;
+  if(!cars.length){o.innerHTML='<div class="card warn">Blok livery tidak ketemu di file ini. Mungkin livery-nya disimpan di server (bukan di dalam replay).</div>';return;}
+  var opts={swapFlag:$('swapFlag').checked,bracket:$('bracket').value};
+  cars.forEach(function(c,ci){
+    var d=document.createElement('div'); d.className='card';
+    d.innerHTML='<b>'+esc(c.label)+'</b>';
+    c.blocks.forEach(function(b,bi){
+      var cap=b.role==='body'?1300:b.role==='window'?500:null;
+      var txt=FRLivery.format(buf,b,opts), nm=(c.label+'_livery_'+b.role).replace(/[^\w\-]/g,'_')+'.txt';
+      var over=cap&&b.layers>cap;
+      var w=document.createElement('div');
+      w.innerHTML='<div class="row"><b>Livery '+b.role+'</b><span class="tag">'+b.layers+' layer'+(cap?' / maks '+cap:'')+'</span>'+(over?'<span class="warn">melebihi batas</span>':'')+'</div>'
+        +'<textarea readonly></textarea><div class="row"><button class="cp">Salin</button><button class="sec dl">Simpan .txt</button><span class="tag st"></span></div>';
+      w.querySelector('textarea').value=txt;
+      w.querySelector('.cp').onclick=function(){copy(txt,w.querySelector('textarea'),w.querySelector('.st'))};
+      w.querySelector('.dl').onclick=function(){save(txt,nm,w.querySelector('.st'))};
+      d.appendChild(w);
+    });
+    o.appendChild(d);
+  });
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function say(el,m){el.textContent=m;el.className='tag st ok';setTimeout(function(){el.textContent=''},2500)}
+function copy(t,ta,st){
+  function fb(){ta.focus();ta.select();try{document.execCommand('copy');say(st,'Tersalin (semua isi)')}catch(e){st.textContent='Gagal, salin manual'}}
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){say(st,'Tersalin (semua isi)')},fb); else fb();
+}
+function save(t,n,st){
+  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=n;document.body.appendChild(a);a.click();a.remove();say(st,'Disimpan: '+n)}
+  catch(e){st.textContent='Gagal simpan, pakai Salin'}
+}
+$('f').onchange=function(e){
+  var f=e.target.files[0]; if(!f) return; $('fn').textContent=f.name;
+  var r=new FileReader();
+  r.onload=function(){buf=r.result;try{cars=FRLivery.extract(buf)}catch(x){cars=[]}render()};
+  r.readAsArrayBuffer(f);
+};
+$('swapFlag').onchange=render; $('bracket').onchange=render;
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0) navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
