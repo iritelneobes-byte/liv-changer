@@ -56,14 +56,146 @@
     return last;
   }
 
-  /* kelompokkan blok: body, lalu window kalau menempel (jarak kecil) */
+  /* ---------- Info mobil: part, velg, mesin (bahasa Indonesia) ---------- */
+  var MODELS = {
+    'S15': 'Nissan Silvia S15', 'S14KOUKI': 'Nissan Silvia S14 Kouki',
+    'JZX100CHASER': 'Toyota Chaser JZX100'
+  };
+  var TOK = {
+    BODY: '', FRAME: '', STOCK: 'standar', FRONT: 'depan', REAR: 'belakang', BUMPER: 'bumper',
+    HOOD: 'kap mesin (hood)', FENDER: 'fender', ROOF: 'atap', DOOR: 'pintu', MIRROR: 'spion',
+    EXHAUST: 'knalpot', HEADLIGHT: 'lampu depan', TAILLIGHT: 'lampu belakang', LIGHT: 'lampu',
+    FRONTFACE: 'muka depan (front face)', FACE: 'muka', STEERWHEEL: 'setir', SPEEDO: 'spidometer',
+    SHIFTER: 'tuas persneling', HANDBRAKE: 'rem tangan', SEAT: 'jok', SPOILER: 'spoiler', WING: 'wing',
+    SIDESKIRT: 'side skirt', TRUNK: 'bagasi', DIFFUSER: 'diffuser', LIP: 'lip', WLIP: 'dengan lip', SKIRT: 'side skirt', STEERING: 'setir', GRILLE: 'grille',
+    LUGS: 'baut roda', DAMPER: 'suspensi (damper)', BRAKE: 'rem', WHEEL: 'roda', MARKII: '',
+    FL: 'depan kiri', FR: 'depan kanan', RL: 'belakang kiri', RR: 'belakang kanan',
+    L: 'kiri', R: 'kanan', LEFT: 'kiri', RIGHT: 'kanan', KIT: 'kit'
+  };
+  var MERGE = [['HEAD_LIGHT','HEADLIGHT'],['TAIL_LIGHT','TAILLIGHT'],['STEER_WHEEL','STEERWHEEL'],
+    ['SIDE_SKIRT','SIDESKIRT'],['STEERING_WHEEL','STEERWHEEL'],['WHEEL_BRAKE','BRAKE'],['W_LIP','WLIP'],['FRONT_FACE','FRONTFACE'],['MARK_II','MARKII'],['SIDE_SKIRTS','SIDESKIRT']];
+  function cap(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
+
+  function stripModel(name, dir) {
+    var toks = name.split('_'), acc = '', i = 0, D = dir.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    while (i < toks.length) {
+      var t = (acc + toks[i]).toUpperCase();
+      if (D.indexOf(t) === 0 && t.length <= D.length) { acc += toks[i]; i++; } else break;
+    }
+    return toks.slice(i);
+  }
+  function idn(tokens) {
+    var str = tokens.join('_').toUpperCase();
+    MERGE.forEach(function (m) { str = str.split(m[0]).join(m[1]); });
+    var t = str.split('_').filter(Boolean), extra = [], words = [];
+    t.forEach(function (x) {
+      if (x === 'KOUKI' || x === 'ZENKI') extra.push('model ' + cap(x.toLowerCase()));
+      else if (/^\d+$/.test(x)) extra.push('varian ' + x);
+      else if (Object.prototype.hasOwnProperty.call(TOK, x)) { if (TOK[x]) words.push(TOK[x]); }
+      else if (/^[A-Z]*\d+[A-Z\d]*$/.test(x)) extra.push('kode ' + x);
+      else words.push(x.charAt(0) + x.slice(1).toLowerCase());
+    });
+    var stock = words.indexOf('standar'); if (stock === 0 && words.length > 1) words.push(words.shift());
+    if (words.length > 1 && (words[0] === 'depan' || words[0] === 'belakang')) { var dr = words.shift(); words.splice(1, 0, dr); }
+    var out = words.join(' ') || 'Part';
+    return cap(out) + (extra.length ? ' · ' + extra.join(', ') : '');
+  }
+  function pretty(x) { return x.split('_').map(function (w) { return /\d/.test(w) || w.length <= 2 ? w.toUpperCase() : cap(w.toLowerCase()); }).join(' ').replace(/\bAdvan\b/, 'AdVan'); }
+
+  function trimLen(path) { return path.length > 1 && path.charCodeAt(0) === path.length - 1 ? path.slice(1) : path; }
+
+  function lp(u8, i) {
+    var n = u8[i]; if (!n || n > 60 || i + 1 + n > u8.length) return null;
+    var s = '';
+    for (var k = 0; k < n; k++) { var c = u8[i + 1 + k]; if (c < 32 || c > 126) return null; s += String.fromCharCode(c); }
+    return { s: s, next: i + 1 + n };
+  }
+
+  function enginesSections(str) {
+    var re = /_Engines\/([A-Za-z0-9_]+)\.prefab/g, m, secs = [], cur = null;
+    while ((m = re.exec(str))) {
+      var e = { idx: m.index, end: m.index + m[0].length, name: m[1] };
+      if (cur && e.idx - cur.end <= 80) { cur.items.push(e.name); cur.end = e.end; }
+      else { cur = { idx: e.idx, end: e.end, items: [e.name] }; secs.push(cur); }
+    }
+    return secs;
+  }
+
+  function carInfo(u8, str, from, secStart, secEnd, sec) {
+    var info = { player: '', title: '', model: '', parts: [], rims: [], paint: null, engine: null };
+    var hdrEnd = from, found = false;
+    for (var i = from; i < secStart && i < from + 400 && !found; i++) {
+      var a = lp(u8, i); if (!a || a.s.trim().length < 2 || !/^[ -~]+$/.test(a.s)) continue;
+      for (var j = a.next; j <= a.next + 16 && !found; j++) {
+        var b = lp(u8, j); if (!b || !/^[ -~]+$/.test(b.s)) continue;
+        for (var k = b.next; k <= b.next + 16; k++) {
+          var c = lp(u8, k);
+          if (c && /^[A-Za-z0-9_]{2,}$/.test(c.s) && /^[ -~]*\//.test(str.slice(c.next + 1, c.next + 80).replace(/^[^A-Za-z_]*/, ''))) {
+            info.player = a.s.trim(); info.title = b.s.trim(); info.model = c.s; hdrEnd = c.next; found = true; break;
+          }
+        }
+      }
+    }
+    var slice = str.slice(hdrEnd, secStart), re = /[A-Za-z0-9_\/\-\.]+\.(prefab|mat)/g, m, seen = {}, found2 = [], cnt = {}, mainDir = '';
+    while ((m = re.exec(slice))) {
+      var pth = trimLen(m[0]); found2.push({ path: pth, pos: hdrEnd + m.index + (m[0].length - pth.length) });
+      var dd = pth.split('/')[0]; if (dd.charAt(0) !== '_' && !/\.mat$/.test(pth)) cnt[dd] = (cnt[dd] || 0) + 1;
+    }
+    Object.keys(cnt).forEach(function (d) { if (!mainDir || cnt[d] > cnt[mainDir]) mainDir = d; });
+    for (var q = 0; q < found2.length; q++) {
+      var path = found2[q].path, pos = found2[q].pos;
+      if (/\.mat$/.test(path)) {
+        var end = pos + path.length;
+        info.paint = { mat: path.replace(/\.mat$/, '') };
+        if (u8[end] === 0x0f) info.paint.rgb = [u8[end + 1], u8[end + 2], u8[end + 3]];
+        continue;
+      }
+      var segs = path.replace(/\.prefab$/, '').split('/'), dir = segs[0];
+      if (dir === '_Rims') { info.rims.push(segs[1]); continue; }
+      var part = { raw: path };
+      if (dir === '_Interior') { part.cat = 'Interior'; part.name = idn(stripModel(segs[segs.length - 1], mainDir)); }
+      else if (dir === '_Lugs') { part.cat = 'Baut roda'; part.name = idn(segs[1].split('_').slice(1)); }
+      else if (dir === '_Dampers') { part.cat = 'Suspensi'; part.name = idn(segs[1].split('_')); }
+      else if (dir === '_Brakes') { part.cat = 'Rem'; part.name = idn(segs[1].split('_')); }
+      else if (dir.charAt(0) === '_') { part.cat = 'Lainnya'; part.name = idn(segs[segs.length - 1].split('_')); }
+      else { part.cat = 'Body & eksterior'; part.name = idn(stripModel(segs[1], dir)); }
+      if (seen[part.raw] && part.cat !== 'Body & eksterior') { continue; }
+      seen[part.raw] = 1;
+      info.parts.push(part);
+    }
+    /* nama mobil yang dikenal */
+    info.modelName = MODELS[info.model] || (info.model ? pretty(info.model) : null);
+    /* mesin + kit */
+    if (sec) {
+      var base = sec.items[0], kit = null;
+      sec.items.slice(1).forEach(function (x) { var k = /_KIT(\d+)$/i.exec(x); if (k) kit = k[1]; });
+      info.engine = { name: base.replace(/_KIT\d+$/i, ''), kit: kit };
+    }
+    info.rimNames = info.rims.map(pretty);
+    return info;
+  }
+
+  /* kelompokkan: tiap mobil = satu wilayah di antara blok mesin; livery body/window ikut wilayahnya */
   function extract(buf) {
     var u8 = new Uint8Array(buf), roots = findRoots(buf), cars = [];
-    roots.forEach(function (r) {
-      var c = cars[cars.length - 1];
-      if (c && r.start - c.blocks[c.blocks.length - 1].end <= 40) c.blocks.push(r);
-      else cars.push({ label: carLabel(u8, r.start), blocks: [r] });
-    });
+    var str = ''; for (var o = 0; o < u8.length; o += 65536) str += String.fromCharCode.apply(null, u8.subarray(o, Math.min(o + 65536, u8.length)));
+    var secs = enginesSections(str);
+    if (secs.length) {
+      var prevEnd = 0;
+      secs.forEach(function (sec, i) {
+        var info = carInfo(u8, str, prevEnd, sec.idx, sec.end, sec);
+        var car = { label: info.model || ('Mobil ' + (i + 1)), info: info, blocks: [] };
+        roots.forEach(function (r) { if (r.start >= prevEnd && r.start < sec.idx) car.blocks.push(r); });
+        cars.push(car);
+        prevEnd = sec.end;
+      });
+    } else {
+      roots.forEach(function (r) {
+        var c = cars[cars.length - 1];
+        if (c && r.start - c.blocks[c.blocks.length - 1].end <= 40) c.blocks.push(r);
+        else cars.push({ label: carLabel(u8, r.start), info: null, blocks: [r] });
+      });
+    }
     cars.forEach(function (c, i) {
       if (!c.label) c.label = 'Mobil ' + (i + 1);
       c.blocks.forEach(function (b, j) { b.role = j === 0 ? 'body' : j === 1 ? 'window' : 'extra' + (j - 1); });

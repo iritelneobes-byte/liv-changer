@@ -22,6 +22,10 @@ textarea{width:100%;height:150px;background:#0b0d11;color:#cfe3ff;border:1px sol
 .tag{font-size:12px;color:var(--mut)}
 .ok{color:var(--ok)}.warn{color:#ffb020}
 details summary{cursor:pointer;color:var(--mut)}
+.info{font-size:13px;margin:8px 0}.info td{padding:2px 10px 2px 0;vertical-align:top}.info td:first-child{color:var(--mut);white-space:nowrap}
+.cat{margin:10px 0 2px;font-weight:700;font-size:13px;color:var(--acc)}
+.part{font-size:13px;padding:3px 0;border-bottom:1px solid var(--bd)}.part small{display:block;color:var(--mut);font-size:10.5px;word-break:break-all}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #555;vertical-align:-2px;margin-right:6px}
 select,.opt{background:#0b0d11;color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:6px}
 </style>
 </head>
@@ -53,7 +57,9 @@ function render(){
   var opts={swapFlag:$('swapFlag').checked,bracket:$('bracket').value};
   cars.forEach(function(c,ci){
     var d=document.createElement('div'); d.className='card';
-    d.innerHTML='<b>'+esc(c.label)+'</b>';
+    d.innerHTML='<b>'+esc((c.info&&c.info.modelName)||c.label)+'</b>';
+    if(c.info) d.appendChild(infoView(c.info));
+    if(!c.blocks.length){var n=document.createElement('div');n.className='tag warn';n.style.marginTop='8px';n.textContent='Livery mobil ini tidak ada di dalam replay (kemungkinan disimpan di server), jadi tidak bisa diekstrak.';d.appendChild(n);}
     c.blocks.forEach(function(b,bi){
       var cap=b.role==='body'?1300:b.role==='window'?500:null;
       var txt=FRLivery.format(buf,b,opts), nm=(c.label+'_livery_'+b.role).replace(/[^\w\-]/g,'_')+'.txt';
@@ -68,6 +74,33 @@ function render(){
     });
     o.appendChild(d);
   });
+}
+function infoView(i){
+  var w=document.createElement('details'); w.innerHTML='<summary>Detail mobil &amp; part ('+i.parts.length+' part)</summary>';
+  var rows=[];
+  function row(a,b){if(b)rows.push('<tr><td>'+a+'</td><td>'+b+'</td></tr>')}
+  row('Pemilik',esc(i.player)); row('Judul mobil',esc(i.title));
+  row('Model',esc(i.modelName||i.model)+(i.model&&i.modelName!==i.model?' <span class="tag">('+esc(i.model)+')</span>':''));
+  if(i.engine) row('Mesin',esc(i.engine.name)+(i.engine.kit!==null?' · kit '+esc(i.engine.kit):''));
+  if(i.rimNames&&i.rimNames.length){var u={};i.rimNames.forEach(function(x){u[x]=(u[x]||0)+1});row('Velg',Object.keys(u).map(function(k){return esc(k)+' ×'+u[k]}).join(', '))}
+  if(i.paint){var sw=i.paint.rgb?'<span class="sw" style="background:rgb('+i.paint.rgb.join(',')+')"></span>#'+i.paint.rgb.map(function(v){return ('0'+v.toString(16)).slice(-2)}).join('').toUpperCase()+' <span class="tag">(perkiraan)</span> · ':'';
+    row('Cat',sw+esc(i.paint.mat.replace(/^CarPaint/,'')||'Default'));}
+  var t=document.createElement('table');t.className='info';t.innerHTML=rows.join('');w.appendChild(t);
+  var order=['Body & eksterior','Interior','Baut roda','Suspensi','Rem','Lainnya'],g={};
+  i.parts.forEach(function(p){(g[p.cat]=g[p.cat]||[]).push(p)});
+  var plain=[];
+  order.concat(Object.keys(g).filter(function(k){return order.indexOf(k)<0})).forEach(function(k){
+    if(!g[k])return; var h=document.createElement('div');h.className='cat';h.textContent=k;w.appendChild(h); plain.push('['+k+']');
+    g[k].forEach(function(p){var e=document.createElement('div');e.className='part';e.innerHTML=esc(p.name)+'<small>'+esc(p.raw)+'</small>';w.appendChild(e);plain.push('- '+p.name+'  ('+p.raw+')')});
+  });
+  var st=document.createElement('span');st.className='tag st';
+  var b=document.createElement('button');b.className='sec';b.style.marginTop='10px';b.textContent='Salin daftar part';
+  var ta=document.createElement('textarea');ta.style.display='none';
+  var txt=['Model: '+(i.modelName||i.model),'Mesin: '+(i.engine?i.engine.name+(i.engine.kit!==null?' kit '+i.engine.kit:''):'-'),'Velg: '+(i.rimNames||[]).join(', ')].concat(plain).join('\n');
+  ta.value=txt;
+  b.onclick=function(){copy(txt,ta,st)};
+  w.appendChild(ta);var r=document.createElement('div');r.className='row';r.appendChild(b);r.appendChild(st);w.appendChild(r);
+  return w;
 }
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function say(el,m){el.textContent=m;el.className='tag st ok';setTimeout(function(){el.textContent=''},2500)}
