@@ -151,6 +151,8 @@
         continue;
       }
       var segs = path.replace(/\.prefab$/, '').split('/'), dir = segs[0];
+      /* part tanpa folder (mis. "HEADLIGHT.prefab"): anggap milik mobil utama */
+      if (segs.length < 2) { segs = [mainDir || '', segs[0]]; dir = segs[0]; }
       if (dir === '_Rims') { info.rims.push(segs[1]); continue; }
       var part = { raw: path };
       if (dir === '_Interior') { part.cat = 'Interior'; part.name = idn(stripModel(segs[segs.length - 1], mainDir)); }
@@ -217,8 +219,9 @@
     if (secs.length) {
       var prevEnd = 0;
       secs.forEach(function (sec, i) {
-        var info = carInfo(u8, str, prevEnd, sec.idx, sec.end, sec);
-        var car = { label: info.model || ('Mobil ' + (i + 1)), info: info, blocks: [] };
+        /* info mobil gagal dibaca tidak boleh membuat livery ikut hilang */
+        var info = null; try { info = carInfo(u8, str, prevEnd, sec.idx, sec.end, sec); } catch (e) { info = null; }
+        var car = { label: (info && info.model) || ('Mobil ' + (i + 1)), info: info, blocks: [] };
         roots.forEach(function (r) { if (r.start >= prevEnd && r.start < sec.idx) car.blocks.push(r); });
         car.images = imgs.filter(function (im) { return im.start >= prevEnd && im.start < (secs[i + 1] ? secs[i + 1].idx : u8.length); });
         cars.push(car);
