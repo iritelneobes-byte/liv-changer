@@ -106,7 +106,7 @@ select{background:transparent;color:var(--fg);border:0;font:inherit}select optio
 .search input:focus{border-color:var(--b3)}
 .search .clr{position:absolute;right:6px;top:6px;width:38px;height:38px;border-radius:10px;background:transparent;color:var(--mut);display:none;align-items:center;justify-content:center}
 .search.has .clr{display:flex}
-.chips{display:flex;gap:7px;overflow-x:auto;margin:0 -14px 10px;padding:0 14px 2px;scrollbar-width:none}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px;max-height:92px;overflow-y:auto}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;min-height:38px;padding:8px 14px;border-radius:999px;background:var(--s2);border:1px solid var(--line);font-size:13.5px;font-weight:500;color:var(--mut);white-space:nowrap}
 .chip i{font-style:normal;opacity:.6;margin-left:6px;font-variant-numeric:tabular-nums}
@@ -139,6 +139,22 @@ select{background:transparent;color:var(--fg);border:0;font:inherit}select optio
 .photo.none svg{width:32px;height:32px}
 .photo.none code{font:11.5px ui-monospace,Menlo,monospace;color:var(--fg);background:rgba(0,0,0,.35);padding:3px 7px;border-radius:6px}
 .cap{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--mut);margin-top:10px;padding:0 2px}.cap b{font-weight:600}
+/* tab daftar */
+.seg .st svg{width:16px;height:16px;margin-right:6px;vertical-align:-3px}
+.sum{padding:14px;margin-bottom:12px}
+.sumh{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+.sumh .num{font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.sumh .u{font-size:14px;color:var(--mut);margin-left:6px}
+.ty{width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 12px;margin-bottom:6px;border-radius:14px;background:var(--s1);border:1px solid var(--line);text-align:left}
+.ty.on{border-color:var(--b3);background:rgba(42,82,201,.14)}
+.ty .dots{display:flex;flex:0 0 auto;width:46px}
+.ty .dots i{width:20px;height:20px;border-radius:50%;margin-right:-8px;box-shadow:0 0 0 2px #080B15,inset 0 0 0 1px rgba(255,255,255,.35)}
+.ty .tx{flex:1;min-width:0}
+.ty b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ty .tb{height:4px;border-radius:2px;background:var(--s3);margin-top:6px;overflow:hidden}.ty .tb i{display:block;height:100%;background:linear-gradient(90deg,var(--b3),#fff)}
+.ty em{font-style:normal;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+.ty em small{font-size:12px;color:var(--mut);font-weight:500;margin-right:1px}
+.lh{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 10px}.lh b{font-size:15px;font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* panggung mobil: 3D / foto */
@@ -222,6 +238,7 @@ var L={
   copyParts:'Salin daftar part',okCopy:'Tersalin, semua isi',failCopy:'Gagal, salin manual',saved:'Disimpan: ',failSave:'Gagal simpan, pakai Salin',
   pickCar:'Pilih mobil',search:'Cari model, pemilik, nomor…',all:'Semua',noInfo:'Tanpa info',noInfoCar:'Tanpa info mobil',
   empty:'Tidak ada mobil yang cocok',emptyQ:'dengan',tryOther:'Coba kata lain atau pilih “Semua”.',prev:'Mobil sebelumnya',next:'Mobil berikutnya',close:'Tutup',clear:'Hapus',
+  tabCar:'Mobil',tabList:'Daftar',typesN:'{n} jenis',sumT:'Jenis mobil di replay ini',tapType:'Ketuk jenis untuk menyaring daftar',allCars:'Semua mobil',
   cat:{}},
  en:{sub:'Turn replays into ready-to-paste liveries',offline:'Offline, runs on your phone',pick:'Choose a replay file',pickDesc:'A .dat file from FR Legends. Everything runs on your phone, no internet needed.',open:'Open replay',change:'Change',
   fmt:'Format options',swap:'Swap flag bytes',bracket:'< > markers',own:'own line',same:'end of line',fmtNote:'Defaults match the game export. Change these only if the game rejects the result.',
@@ -235,6 +252,7 @@ var L={
   copyParts:'Copy parts list',okCopy:'Copied, all content',failCopy:'Failed, copy manually',saved:'Saved: ',failSave:'Save failed, use Copy',
   pickCar:'Choose a car',search:'Search model, owner, number…',all:'All',noInfo:'No info',noInfoCar:'No car info',
   empty:'No cars match',emptyQ:'',tryOther:'Try another word or pick “All”.',prev:'Previous car',next:'Next car',close:'Close',clear:'Clear',
+  tabCar:'Car',tabList:'List',typesN:'{n} types',sumT:'Car types in this replay',tapType:'Tap a type to filter the list',allCars:'All cars',
   cat:{'Body & eksterior':'Body & exterior','Interior':'Interior','Baut roda':'Wheel bolts','Suspensi':'Suspension','Rem':'Brakes','Lainnya':'Other'}}
 };
 var lang='id';try{var sv=localStorage.getItem('frl-lang');if(sv==='en'||sv==='id')lang=sv;else if((navigator.language||'').toLowerCase().indexOf('id')!==0)lang='en'}catch(e){}
@@ -248,7 +266,7 @@ function applyLang(){
 }
 
 /* ---------- state & util ---------- */
-var buf=null,cars=[],curCar=0,curTab=null,curView='3d',inf=null,view=null,camera=null;
+var mainView='car',lType='',buf=null,cars=[],curCar=0,curTab=null,curView='3d',inf=null,view=null,camera=null;
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function mmss(t){var m=Math.floor(t/60),s=Math.round(t%60);if(s===60){m++;s=0}return m+':'+(s<10?'0':'')+s}
@@ -258,6 +276,51 @@ var IC={copy:'<svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="11" h
  s:'<svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
  rot:'<svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>',
  img:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 8"/></svg>'};
+
+IC.car='<svg class="ic" viewBox="0 0 24 24"><path d="M3 15l2-5.5A2 2 0 0 1 6.9 8h10.2a2 2 0 0 1 1.9 1.5L21 15v3h-2.5M5.5 18H3v-3h18"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="16.5" cy="18" r="1.8"/></svg>';
+IC.list='<svg class="ic" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>';
+
+/* ---------- tab daftar: ringkasan jenis + daftar vertikal ---------- */
+function typeStats(){var cnt={},ord=[],col={};cars.forEach(function(c){var t=typeOf(c);if(!cnt[t]){cnt[t]=0;ord.push(t);col[t]=[]}cnt[t]++;if(col[t].length<3)col[t].push(rgbOf(c))});
+  ord.sort(function(a,b){return cnt[b]-cnt[a]||a.localeCompare(b)});return{cnt:cnt,ord:ord,col:col}}
+function listView(){
+  var w=document.createElement('div'),S=typeStats(),max=S.cnt[S.ord[0]]||1;
+  var sm=document.createElement('div');sm.className='card sum';
+  var h='<div class="sumh"><div><span class="num">'+cars.length+'</span><span class="u">'+T('cars')+'</span></div><span class="tag">'+T('typesN',{n:S.ord.length})+'</span></div>';
+  S.ord.forEach(function(t){
+    h+='<button class="ty'+(lType===t?' on':'')+'" data-k="'+esc(t)+'"><span class="dots">'+S.col[t].map(function(c){return'<i style="background:'+c+'"></i>'}).join('')+'</span>'
+     +'<div class="tx"><b>'+esc(t)+'</b><div class="tb"><i style="width:'+Math.round(S.cnt[t]/max*100)+'%"></i></div></div><em><small>×</small>'+S.cnt[t]+'</em></button>';
+  });
+  h+='<div class="note">'+esc(T('tapType'))+'</div>';
+  sm.innerHTML=h;
+  sm.onclick=function(e){var b=e.target.closest('.ty');if(!b)return;var k=b.getAttribute('data-k');lType=lType===k?'':k;
+    sm.querySelectorAll('.ty').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-k')===lType)});drawL2()};
+  w.appendChild(sm);
+  var hd=document.createElement('div');hd.className='lh';hd.innerHTML='<b id="l2t"></b><span class="tag" id="l2n"></span>';w.appendChild(hd);
+  var sb=document.createElement('div');sb.className='search';sb.id='sbox2';
+  sb.innerHTML=IC.s+'<input id="q2" type="search" autocomplete="off" enterkeyhint="search"><button class="clr" aria-label="'+esc(T('clear'))+'"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+  w.appendChild(sb);
+  var l2=document.createElement('div');l2.id='l2';w.appendChild(l2);
+  var q2=sb.querySelector('input');q2.placeholder=T('search');q2.value=lq;q2.oninput=function(){lq=q2.value;drawL2()};
+  sb.querySelector('.clr').onclick=function(){lq='';q2.value='';drawL2();q2.focus()};
+  l2.onclick=function(e){var b=e.target.closest('.ci');if(!b)return;curCar=+b.getAttribute('data-i');curTab=null;mainView='car';render();window.scrollTo(0,0)};
+  setTimeout(drawL2,0);
+  return w;
+}
+var lq='';
+function drawL2(){
+  var l2=$('l2');if(!l2)return;
+  var q=lq.trim().toLowerCase(),words=q?q.split(/\s+/):[],h='',n=0;
+  $('sbox2').className='search'+(q?' has':'');
+  cars.forEach(function(c,ci){
+    if(lType&&typeOf(c)!==lType)return;
+    if(words.length){var s=hay(c,ci);if(!words.every(function(w){return s.indexOf(w)>=0}))return}
+    n++;var sb=subOf(c);
+    h+='<button class="ci'+(ci===curCar?' on':'')+'" data-i="'+ci+'"><span class="dt" style="background:'+rgbOf(c)+'"></span><div class="tx"><b>'+esc(lbl(c))+'</b><span>'+esc(sb||T('noInfoCar'))+'</span></div><em>'+(ci+1)+'</em></button>';
+  });
+  l2.innerHTML=h||'<div class="empty">'+esc(T('empty'))+(q?' '+esc(T('emptyQ'))+' “'+esc(q)+'”':'')+'.<br>'+esc(T('tryOther'))+'</div>';
+  $('l2t').textContent=lType||T('allCars');$('l2n').textContent=n+' / '+cars.length;
+}
 
 function clip(t,ok,fail){
   function fb(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){fail&&fail()}ta.remove()}
@@ -346,6 +409,14 @@ function render(){
   if(curCar>=cars.length)curCar=0;
   var opts={swapFlag:$('swapFlag').checked,bracket:$('bracket').value};
   var c=cars[curCar],multi=cars.length>1;
+
+  if(multi){
+    var mt=document.createElement('div');mt.className='seg';
+    [['car',IC.car+esc(T('tabCar'))],['list',IC.list+esc(T('tabList'))+'<span>'+cars.length+'</span>']].forEach(function(x){
+      var b=document.createElement('button');b.className='st'+(mainView===x[0]?' on':'');b.innerHTML=x[1];b.onclick=function(){if(mainView===x[0])return;mainView=x[0];render()};mt.appendChild(b)});
+    o.appendChild(mt);
+    if(mainView==='list'){o.appendChild(listView());return}
+  }else mainView='car';
 
   var pk=document.createElement('div');pk.className='picker';
   if(multi){var pv=document.createElement('button');pv.className='nav';pv.setAttribute('aria-label',T('prev'));pv.innerHTML=IC.l;pv.onclick=function(){go(curCar-1)};pk.appendChild(pv)}
@@ -439,8 +510,8 @@ $('list').onclick=function(e){var b=e.target.closest('.ci');if(!b)return;curCar=
 var sx=null,sy=null;
 document.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
 document.addEventListener('touchend',function(e){
-  if(sx===null||cars.length<2||isOpen)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
-  if(e.target.tagName==='TEXTAREA'||e.target.tagName==='CANVAS'||(e.target.closest&&e.target.closest('.seg,.chips,.picker,.stage')))return;
+  if(sx===null||cars.length<2||isOpen||mainView==='list')return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
+  if(e.target.tagName==='TEXTAREA'||e.target.tagName==='CANVAS'||(e.target.closest&&e.target.closest('.seg,.chips,.picker,.stage,.sum')))return;
   if(Math.abs(dx)>90&&Math.abs(dy)<50)go(curCar+(dx<0?1:-1));
 },{passive:true});
 
@@ -450,7 +521,7 @@ $('f').onchange=function(e){
   var f=e.target.files[0];if(!f)return;$('fn').textContent=f.name;
   var r=new FileReader();
   r.onload=function(){
-    buf=r.result;curCar=0;curTab=null;fType='';$('q').value='';
+    buf=r.result;curCar=0;curTab=null;fType='';lType='';lq='';mainView='car';$('q').value='';
     try{cars=FRLivery.extract(buf)}catch(x){cars=[]}
     inf=FRLivery.replayInfo(buf);fileMeta();render();
   };
