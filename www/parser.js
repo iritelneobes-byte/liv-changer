@@ -164,6 +164,7 @@
       info.parts.push(part);
     }
     /* nama mobil yang dikenal */
+    if (!info.model && mainDir) info.model = mainDir;
     info.modelName = MODELS[info.model] || (info.model ? pretty(info.model) : null);
     /* mesin + kit */
     if (sec) {
@@ -266,6 +267,14 @@
     return out.join('\n') + '\n';
   }
 
-  var api = { extract: extract, format: format, findRoots: findRoots };
+  /* header replay: jumlah frame + durasi (durasi perkiraan) */
+  function replayInfo(buf) {
+    if (buf.byteLength < 24) return null;
+    var dv = new DataView(buf), frames = dv.getUint32(12, true), t = dv.getFloat32(20, true);
+    if (!(frames > 0 && frames < 1e7 && t > 0 && t < 36000)) return null;
+    return { frames: frames, seconds: t };
+  }
+
+  var api = { replayInfo: replayInfo, extract: extract, format: format, findRoots: findRoots };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FRLivery = api;
 })(typeof self !== 'undefined' ? self : this);
