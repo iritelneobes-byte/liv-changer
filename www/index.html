@@ -7,249 +7,457 @@
 <link rel="manifest" href="manifest.json">
 <title>FR Livery</title>
 <style>
-:root{--fg:#F4F6FA;--mut:#9AA6BD;--dim:#6C7893;--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.12);--line:rgba(255,255,255,.16)}
+:root{--bg:#04060C;--fg:#F4F6FA;--mut:#9AA6BD;--dim:#6C7893;--b1:#1B3FA8;--b2:#0E2A7A;--b3:#2A52C9;--s1:rgba(255,255,255,.045);--s2:rgba(255,255,255,.07);--s3:rgba(255,255,255,.12);--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:#04060C}
-body{margin:0;min-height:100vh;color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 14px max(28px,env(safe-area-inset-bottom));position:relative;overflow-x:hidden}
-.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#04060C}
-.bg i{position:absolute;border-radius:50%;filter:blur(70px)}
-.bg i:nth-child(1){width:300px;height:300px;left:-90px;top:-60px;background:#1B3FA8;opacity:.75}
-.bg i:nth-child(2){width:260px;height:260px;right:-100px;top:240px;background:#0E2A7A;opacity:.8}
-.bg i:nth-child(3){width:280px;height:280px;left:-60px;bottom:-80px;background:#2A52C9;opacity:.5}
-.glass{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:22px;-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.04),0 10px 30px rgba(0,0,0,.35)}
-.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,0) 38%)}
-.glass>*{position:relative}
-.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.brand{display:flex;align-items:center;gap:10px}
-.logo{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center}
-.logo svg{width:20px;height:20px}
-h1{font-size:18px;font-weight:600;margin:0;line-height:1.15;letter-spacing:.2px}
-.sub{font-size:11.5px;color:var(--mut)}
-.pill{display:flex;align-items:center;gap:6px;border-radius:999px;padding:5px 11px;font-size:11.5px;color:var(--mut)}
-.pill b{width:6px;height:6px;border-radius:50%;background:#fff;display:inline-block}
-svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
-.file{display:flex;align-items:center;gap:12px;padding:11px 13px;margin-bottom:12px}
-.fi{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1)}
-.file .nm{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.file .mt{font-size:11.5px;color:var(--mut)}
-.file>div:nth-child(2){flex:1;min-width:0}
-.btn,button{font:inherit;border:0;cursor:pointer;color:var(--fg)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:14px;padding:12px 18px;font-weight:600;font-size:15px;background:#fff;color:#04060C}
-.ghost{background:var(--glass2);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:7px 13px;font-size:13px;font-weight:600;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 14px max(28px,env(safe-area-inset-bottom));overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
+/* latar: gradien statis, tanpa blur (ringan) */
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;contain:strict;transform:translateZ(0);background:
+ radial-gradient(420px 340px at -10% -8%,rgba(27,63,168,.42),transparent 70%),
+ radial-gradient(380px 320px at 112% 34%,rgba(14,42,122,.5),transparent 70%),
+ radial-gradient(420px 320px at -5% 108%,rgba(42,82,201,.22),transparent 70%),var(--bg)}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;flex:0 0 auto}
+button,.btn{font:inherit;border:0;cursor:pointer;color:var(--fg)}
+button:focus-visible,.btn:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid var(--b3);outline-offset:2px}
+button:active{transform:scale(.98)}
+
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,var(--b3),var(--b2));box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+h1{font-size:18px;font-weight:650;margin:0;line-height:1.15;letter-spacing:.2px}
+.sub{font-size:12px;color:var(--mut)}
+.lang{display:flex;gap:3px;padding:3px;border-radius:12px;background:var(--s1);border:1px solid var(--line)}
+.lang button{min-width:44px;min-height:36px;border-radius:9px;background:transparent;font-size:13px;font-weight:600;color:var(--mut);letter-spacing:.3px}
+.lang button.on{background:#fff;color:var(--bg)}
+.off{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);margin-bottom:18px}.off b{width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;min-height:48px;padding:12px 18px;font-weight:600;font-size:15px;background:#fff;color:var(--bg)}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--s2);border:1px solid var(--line2);color:var(--fg);border-radius:12px;min-height:40px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer}
 input[type=file]{display:none}
-.hero{padding:34px 18px;text-align:center;margin-bottom:12px}
-.hero h2{font-size:20px;margin:0 0 6px;font-weight:600}
-.hero p{margin:0 0 18px;color:var(--mut);font-size:13.5px}
-.tabs{display:flex;gap:8px;overflow-x:auto;margin:0 -14px 12px;padding:2px 14px 4px;scroll-snap-type:x proximity;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;min-width:132px;max-width:210px;text-align:left;border-radius:18px;padding:10px 13px;scroll-snap-align:center;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
-.tab .t1{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
-.tab .dot{width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);flex:0 0 auto}
-.tab small{display:block;font-size:11px;color:var(--mut);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tab.on{background:rgba(255,255,255,.92);color:#04060C;border-color:#fff}.tab.on small{color:#4a5670}.tab.on .dot{border-color:#04060C}
+
+.hero{padding:40px 20px 30px;text-align:center;margin-bottom:12px}
+.hero .big{width:64px;height:64px;margin:0 auto 16px;border-radius:20px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line2);background:var(--s2)}
+.hero .big svg{width:28px;height:28px}
+.hero h2{font-size:21px;margin:0 0 6px;font-weight:650}
+.hero p{margin:0 auto 22px;color:var(--mut);font-size:13.5px;max-width:30ch}
+
+.file{display:flex;align-items:center;gap:12px;padding:11px 12px;margin-bottom:12px}
+.fi{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--s2);color:var(--mut)}
+.file>div:nth-child(2){flex:1;min-width:0}
+.file .nm{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file .mt{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+
+/* pemilih mobil */
+.picker{display:flex;gap:8px;margin-bottom:12px;align-items:stretch}
+.nav{width:48px;flex:0 0 48px;border-radius:16px;background:var(--s1);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.nav svg{width:20px;height:20px}
+.cur{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px 12px 12px;border-radius:16px;background:var(--s1);border:1px solid var(--line2);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.stripe{width:5px;align-self:stretch;border-radius:3px;flex:0 0 5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.cur .tx{flex:1;min-width:0}
+.cur small{display:block;font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.cur b{display:block;font-size:16.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.cur span{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cur .sr{width:36px;height:36px;border-radius:11px;background:var(--s2);display:flex;align-items:center;justify-content:center;color:var(--fg);flex:0 0 auto}
+
 .carcard{padding:12px;margin-bottom:12px}
 .carcard svg.car{display:block;width:100%;height:auto}
 .specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
-.spec{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:8px 10px}
+.spec{background:var(--s1);border:1px solid var(--line);border-radius:13px;padding:8px 10px}
 .spec small{display:block;font-size:11px;color:var(--mut)}.spec b{font-size:13.5px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .note{font-size:11px;color:var(--dim);margin-top:8px}
-.seg{display:flex;gap:4px;padding:4px;border-radius:16px;margin-bottom:12px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-.st{flex:1;text-align:center;background:transparent;border-radius:12px;padding:9px 4px;font-size:13.5px;color:var(--mut);font-weight:500;white-space:nowrap}
-.st.on{background:rgba(255,255,255,.92);color:#04060C;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.3)}
-.st span{opacity:.6;margin-left:3px}
+
+.seg{display:flex;gap:4px;padding:4px;border-radius:16px;margin-bottom:12px;background:var(--s1);border:1px solid var(--line)}
+.st{flex:1;text-align:center;background:transparent;border-radius:12px;min-height:42px;padding:9px 4px;font-size:13.5px;color:var(--mut);font-weight:500;white-space:nowrap}
+.st.on{background:#fff;color:var(--bg);font-weight:600}
+.st span{opacity:.55;margin-left:4px;font-variant-numeric:tabular-nums}
 .pane{padding:14px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.ph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
-.ph b{font-size:15px;font-weight:600}.tag{font-size:12px;color:var(--mut)}
-.bar{height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:11px}.bar i{display:block;height:100%;background:#fff;border-radius:3px}
-textarea{width:100%;height:170px;background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px;font:11.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;resize:none;outline:none}
-.acts{display:flex;gap:8px;margin-top:11px}.acts .btn{flex:1}.acts .ghost{padding:12px 16px;font-size:14.5px;border-radius:14px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.ph b{font-size:15px;font-weight:600}.tag{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.bar{height:4px;border-radius:2px;background:var(--s3);overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--b3),#fff);border-radius:2px}
+textarea{width:100%;height:170px;background:rgba(0,0,0,.35);color:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;font:11.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;resize:none;outline:none}
+.acts{display:flex;gap:8px;margin-top:12px}.acts .btn{flex:1}.acts .ghost{min-height:48px;padding:12px 16px;font-size:14.5px;border-radius:14px}
 .st2{font-size:12px;color:#fff}
 .warn{color:#FFD58A;font-size:12.5px}
-details summary{cursor:pointer;color:var(--mut);font-size:13px;padding:2px 0}
+details summary{cursor:pointer;color:var(--mut);font-size:13px;padding:4px 0}
 .opts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
-.opt{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px;color:var(--fg)}
+.opt{background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--fg)}
 select{background:transparent;color:var(--fg);border:0;font:inherit}select option{color:#000}
 .info{font-size:13px;margin:4px 0 8px;width:100%}.info td{padding:3px 12px 3px 0;vertical-align:top}.info td:first-child{color:var(--mut);white-space:nowrap}
-.cat{margin:14px 0 4px;font-weight:600;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
-.part{font-size:13.5px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)}.part small{display:block;color:var(--dim);font-size:10.5px;word-break:break-all;margin-top:1px}
+.cat{margin:16px 0 4px;font-weight:600;font-size:13px;color:var(--mut)}
+.part{font-size:13.5px;padding:8px 0;border-bottom:1px solid var(--line)}.part small{display:block;color:var(--dim);font-size:10.5px;word-break:break-all;margin-top:1px}
 .imgs{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.imgs figure{margin:0;width:calc(50% - 5px)}.imgs img{width:100%;border-radius:12px;border:1px solid var(--line);background:repeating-conic-gradient(#1a2030 0 25%,#242c40 0 50%) 0 0/16px 16px}.imgs figcaption{font-size:11px;color:var(--mut);margin-top:3px}
 .sw{display:inline-block;width:12px;height:12px;border-radius:4px;border:1px solid rgba(255,255,255,.5);vertical-align:-2px;margin-right:6px}
+
+/* lembar cari mobil (tanpa blur, hanya transform + opacity) */
+.scrim{position:fixed;inset:0;background:rgba(2,3,8,.72);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s;z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;height:80vh;height:80dvh;display:flex;flex-direction:column;background:#080B15;border-top:1px solid var(--line2);border-radius:22px 22px 0 0;padding:8px 14px max(14px,env(safe-area-inset-bottom));transform:translateY(102%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s;will-change:transform}
+.open .scrim{opacity:1;visibility:visible}.open .sheet{transform:none;visibility:visible}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--s3);margin:2px auto 10px}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sh b{font-size:17px;font-weight:650}.sh .tag{margin-left:8px}
+.x{width:40px;height:40px;border-radius:12px;background:var(--s2);display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.search{position:relative;margin-bottom:10px}
+.search svg{position:absolute;left:14px;top:15px;color:var(--dim)}
+.search input{width:100%;height:50px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid var(--line2);color:var(--fg);font:16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 44px 0 42px;outline:none;-webkit-appearance:none}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.search input::placeholder{color:var(--dim)}
+.search input:focus{border-color:var(--b3)}
+.search .clr{position:absolute;right:6px;top:6px;width:38px;height:38px;border-radius:10px;background:transparent;color:var(--mut);display:none;align-items:center;justify-content:center}
+.search.has .clr{display:flex}
+.chips{display:flex;gap:7px;overflow-x:auto;margin:0 -14px 10px;padding:0 14px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:38px;padding:8px 14px;border-radius:999px;background:var(--s2);border:1px solid var(--line);font-size:13.5px;font-weight:500;color:var(--mut);white-space:nowrap}
+.chip i{font-style:normal;opacity:.6;margin-left:6px;font-variant-numeric:tabular-nums}
+.chip.on{background:#fff;border-color:#fff;color:var(--bg);font-weight:600}
+.list{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -6px;padding:0 6px;min-height:120px}
+.ci{width:100%;display:flex;align-items:center;gap:13px;text-align:left;min-height:64px;padding:10px 12px;margin-bottom:6px;border-radius:15px;background:var(--s1);border:1px solid var(--line)}
+.ci .dt{width:30px;height:30px;border-radius:50%;flex:0 0 30px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35),0 0 0 3px rgba(255,255,255,.04)}
+.ci .tx{flex:1;min-width:0}
+.ci b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci span{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci em{font-style:normal;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.ci.on{border-color:var(--b3);background:rgba(42,82,201,.14)}
+.ci.on em{color:#fff}
+.empty{text-align:center;color:var(--mut);font-size:13.5px;padding:28px 10px}
+/* tab bahasa */
+.lang{display:flex;gap:3px;padding:3px;border-radius:12px;background:var(--s1);border:1px solid var(--line)}
+.lang button{min-width:44px;min-height:34px;padding:6px 10px;border-radius:9px;background:transparent;color:var(--mut);font-size:13px;font-weight:600;letter-spacing:.3px}
+.lang button.on{background:#fff;color:var(--bg)}
+/* panggung mobil: 3D / foto asli */
+.stage{position:relative;padding:10px 10px 12px;margin-bottom:12px;overflow:hidden}
+.vt{position:absolute;top:10px;left:10px;z-index:2;display:flex;gap:3px;padding:3px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--line)}
+.vt button{min-height:34px;padding:6px 12px;border-radius:9px;background:transparent;color:var(--mut);font-size:12.5px;font-weight:600}
+.vt button.on{background:#fff;color:var(--bg)}
+.mk{position:absolute;top:10px;right:14px;font-size:42px;font-weight:800;color:#fff;opacity:.06;white-space:nowrap;pointer-events:none}
+.stage canvas{display:block;width:100%;height:200px;margin-top:30px;touch-action:pan-y;cursor:grab}
+.hint{display:flex;justify-content:center;align-items:center;gap:6px;font-size:11.5px;color:var(--dim);margin-top:-2px}
+.photo{height:210px;margin-top:44px;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,var(--b2),var(--bg) 75%);border:1px solid var(--line)}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo.none{border-style:dashed;border-color:var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:0 20px;color:var(--mut);font-size:13px}
+.photo.none svg{width:32px;height:32px}
+.photo.none code{font:11.5px ui-monospace,Menlo,monospace;color:var(--fg);background:rgba(0,0,0,.35);padding:3px 7px;border-radius:6px}
+.cap{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--mut);margin-top:10px;padding:0 2px}.cap b{font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* panggung mobil: 3D / foto */
+.stage{position:relative;padding:10px 10px 12px;margin-bottom:12px}
+.vt{display:flex;gap:3px;padding:3px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid var(--line);position:absolute;top:12px;left:12px;z-index:2}
+.vt button{font-size:12.5px;font-weight:600;min-height:34px;padding:6px 13px;border-radius:9px;background:transparent;color:var(--mut)}.vt button.on{background:#fff;color:var(--bg)}
+.mk{position:absolute;top:14px;right:16px;max-width:60%;font-size:40px;font-weight:800;line-height:1;color:#fff;opacity:.06;white-space:nowrap;overflow:hidden;pointer-events:none}
+.stage canvas{display:block;width:100%;height:210px;touch-action:none;cursor:grab}
+.hint{display:flex;justify-content:center;align-items:center;gap:6px;font-size:11.5px;color:var(--dim);margin-top:-6px}
+.photo{height:210px;border-radius:14px;margin-top:44px;overflow:hidden;background:linear-gradient(160deg,var(--b2) 0%,var(--bg) 78%);border:1px dashed var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mut);font-size:13px;text-align:center;gap:5px;padding:0 20px}
+.photo.has{border-style:solid;padding:0;background:#000}.photo img{width:100%;height:100%;object-fit:cover}
+.photo svg{width:32px;height:32px}.photo code{font:11px ui-monospace,Menlo,Consolas,monospace;color:var(--fg);background:rgba(0,0,0,.35);padding:3px 7px;border-radius:6px}
+.cap{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:0 2px}
+.cap .nmx{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hex{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px 6px 8px;border-radius:12px;background:var(--s2);border:1px solid var(--line2);font:600 13px ui-monospace,Menlo,Consolas,monospace;color:var(--fg);flex:0 0 auto}
+.hex i{width:22px;height:22px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.hex svg{width:16px;height:16px;color:var(--mut)}
+.hex.ok{border-color:var(--b3)}
+.hexs{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:3px 10px 3px 6px;font-size:12.5px}
 </style>
 </head>
 <body>
-<div class="bg"><i></i><i></i><i></i></div>
+<div class="bg"></div>
 
 <div class="top">
   <div class="brand">
-    <div class="logo glass"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20c3 0 5-1.5 5-4 0-1.5-1-2.5-2.5-2.5S4 14.5 4 16.5V20z"/><path d="M9 14 20 3l1 1-11 11"/></svg></div>
-    <div><h1>FR Livery</h1><div class="sub">Replay jadi livery siap tempel</div></div>
+    <div class="logo"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20c3 0 5-1.5 5-4 0-1.5-1-2.5-2.5-2.5S4 14.5 4 16.5V20z"/><path d="M9 14 20 3l1 1-11 11"/></svg></div>
+    <div><h1>FR Livery</h1><div class="sub" data-t="sub"></div></div>
   </div>
-  <div class="pill glass"><b></b>Offline</div>
+  <div class="lang" role="group" aria-label="Bahasa / Language"><button data-l="id">ID</button><button data-l="en">EN</button></div>
 </div>
 
 <input id="f" type="file">
-<div id="start" class="glass hero">
-  <h2>Pilih file replay</h2>
-  <p>File .dat dari FR Legends. Semua diproses di HP, tanpa internet.</p>
-  <label class="btn" for="f"><svg class="ic" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>Buka replay</label>
+<div id="start" class="card hero">
+  <div class="big"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div>
+  <h2 data-t="pick"></h2>
+  <p data-t="pickDesc"></p>
+  <div class="off"><b></b><span data-t="offline"></span></div><br>
+  <label class="btn" for="f"><svg class="ic" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg><span data-t="open"></span></label>
 </div>
 
-<div id="filebar" style="display:none" class="glass file">
+<div id="filebar" style="display:none" class="card file">
   <div class="fi"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div>
   <div><div class="nm" id="fn"></div><div class="mt" id="fm"></div></div>
-  <label class="ghost" for="f">Ganti</label>
+  <label class="ghost" for="f" data-t="change"></label>
 </div>
 
-<details id="optbox" style="display:none;margin:-4px 2px 12px"><summary>Opsi format</summary>
-  <div class="opts"><label class="opt"><input type="checkbox" id="swapFlag"> Balik byte flag</label>
-  <label class="opt">Tanda &lt; &gt; <select id="bracket"><option value="own">baris sendiri</option><option value="same">sebaris di akhir</option></select></label></div>
-  <div class="tag">Default sudah sama dengan export game. Ubah hanya kalau hasil ditolak.</div>
+<details id="optbox" style="display:none;margin:-4px 2px 12px"><summary data-t="fmt"></summary>
+  <div class="opts"><label class="opt"><input type="checkbox" id="swapFlag"> <span data-t="swap"></span></label>
+  <label class="opt"><span data-t="bracket"></span> <select id="bracket"><option value="own" data-t="own"></option><option value="same" data-t="same"></option></select></label></div>
+  <div class="tag" data-t="fmtNote"></div>
 </details>
 
 <div id="out"></div>
 
+<div id="picker" aria-hidden="true">
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" role="dialog">
+    <div class="grab"></div>
+    <div class="sh"><div><b data-t="pickCar"></b><span class="tag" id="cnt"></span></div><button class="x" id="xbtn"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="search" id="sbox"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off" enterkeyhint="search"><button class="clr" id="clr"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="chips" id="chips"></div>
+    <div class="list" id="list"></div>
+  </div>
+</div>
+
 <script src="parser.js"></script>
+<script src="car3d.js"></script>
 <script>
-var buf=null,cars=[],curCar=0,curTab=null;
+/* ---------- bahasa / language ---------- */
+var L={
+ id:{sub:'Replay jadi livery siap tempel',offline:'Offline, diproses di HP',pick:'Pilih file replay',pickDesc:'File .dat dari FR Legends. Semua diproses di HP, tanpa internet.',open:'Buka replay',change:'Ganti',
+  fmt:'Opsi format',swap:'Balik byte flag',bracket:'Tanda < >',own:'baris sendiri',same:'sebaris di akhir',fmtNote:'Default sudah sama dengan export game. Ubah hanya kalau hasil ditolak.',
+  cars:'mobil',frames:'frame',carOf:'Mobil {a} dari {b}',carN:'Mobil {n}',
+  noBlock:'Blok livery tidak ketemu di file ini. Mungkin livery-nya disimpan di server (bukan di dalam replay).',noData:'Tidak ada data yang bisa ditampilkan untuk mobil ini.',
+  notIn:'Livery mobil ini tidak ada di dalam replay (kemungkinan disimpan di server), jadi tidak bisa diekstrak.',
+  engine:'Mesin',rims:'Velg ×4',paint:'Cat',v3d:'3D',vPhoto:'Foto asli',drag:'Geser untuk putar mobil',
+  note:'Model 3D umum, bukan bentuk persis mobilnya. Warna cat perkiraan.',noPhoto:'Belum ada foto',photoHow:'Taruh foto di',photoSub:'Foto mobil standar (tanpa livery)',
+  copyHex:'Salin kode warna',copied:'Tersalin',layer:'layer',over:'melebihi batas',copyAll:'Salin semua',tabImg:'Gambar',tabDetail:'Detail',
+  imgs:'Gambar livery',embedded:'tertanam di replay',hold:'tahan lama buat simpan',owner:'Pemilik',ctitle:'Judul mobil',model:'Model',approx:'perkiraan',
+  copyParts:'Salin daftar part',okCopy:'Tersalin, semua isi',failCopy:'Gagal, salin manual',saved:'Disimpan: ',failSave:'Gagal simpan, pakai Salin',
+  pickCar:'Pilih mobil',search:'Cari model, pemilik, nomor…',all:'Semua',noInfo:'Tanpa info',noInfoCar:'Tanpa info mobil',
+  empty:'Tidak ada mobil yang cocok',emptyQ:'dengan',tryOther:'Coba kata lain atau pilih “Semua”.',prev:'Mobil sebelumnya',next:'Mobil berikutnya',close:'Tutup',clear:'Hapus',
+  cat:{}},
+ en:{sub:'Turn replays into ready-to-paste liveries',offline:'Offline, runs on your phone',pick:'Choose a replay file',pickDesc:'A .dat file from FR Legends. Everything runs on your phone, no internet needed.',open:'Open replay',change:'Change',
+  fmt:'Format options',swap:'Swap flag bytes',bracket:'< > markers',own:'own line',same:'end of line',fmtNote:'Defaults match the game export. Change these only if the game rejects the result.',
+  cars:'cars',frames:'frames',carOf:'Car {a} of {b}',carN:'Car {n}',
+  noBlock:'No livery block found in this file. The livery may be stored on the server, not inside the replay.',noData:'No data to show for this car.',
+  notIn:'This car’s livery isn’t inside the replay (it’s probably stored on the server), so it can’t be extracted.',
+  engine:'Engine',rims:'Wheels ×4',paint:'Paint',v3d:'3D',vPhoto:'Real photo',drag:'Drag to rotate the car',
+  note:'Generic 3D model, not the car’s exact shape. Paint color is approximate.',noPhoto:'No photo yet',photoHow:'Add a photo at',photoSub:'Stock car photo (no livery)',
+  copyHex:'Copy color code',copied:'Copied',layer:'layers',over:'over the limit',copyAll:'Copy all',tabImg:'Images',tabDetail:'Details',
+  imgs:'Livery images',embedded:'embedded in the replay',hold:'long-press to save',owner:'Owner',ctitle:'Car title',model:'Model',approx:'approx.',
+  copyParts:'Copy parts list',okCopy:'Copied, all content',failCopy:'Failed, copy manually',saved:'Saved: ',failSave:'Save failed, use Copy',
+  pickCar:'Choose a car',search:'Search model, owner, number…',all:'All',noInfo:'No info',noInfoCar:'No car info',
+  empty:'No cars match',emptyQ:'',tryOther:'Try another word or pick “All”.',prev:'Previous car',next:'Next car',close:'Close',clear:'Clear',
+  cat:{'Body & eksterior':'Body & exterior','Interior':'Interior','Baut roda':'Wheel bolts','Suspensi':'Suspension','Rem':'Brakes','Lainnya':'Other'}}
+};
+var lang='id';try{var sv=localStorage.getItem('frl-lang');if(sv==='en'||sv==='id')lang=sv;else if((navigator.language||'').toLowerCase().indexOf('id')!==0)lang='en'}catch(e){}
+function T(k,v){var s=L[lang][k];if(v)for(var x in v)s=s.replace('{'+x+'}',v[x]);return s}
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=T(e.getAttribute('data-t'))});
+  document.querySelectorAll('.lang button').forEach(function(b){b.className=b.getAttribute('data-l')===lang?'on':'';b.setAttribute('aria-pressed',b.getAttribute('data-l')===lang)});
+  $('q').placeholder=T('search');$('xbtn').setAttribute('aria-label',T('close'));$('clr').setAttribute('aria-label',T('clear'));
+  if(buf)fileMeta();render();if(isOpen){drawChips();drawList()}
+}
+
+/* ---------- state & util ---------- */
+var buf=null,cars=[],curCar=0,curTab=null,curView='3d',inf=null,view=null,camera=null;
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function mmss(t){var m=Math.floor(t/60),s=Math.round(t%60);if(s===60){m++;s=0}return m+':'+(s<10?'0':'')+s}
-var IC={copy:'<svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',dl:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>'};
+function hex(rgb){return '#'+rgb.map(function(v){return('0'+v.toString(16)).slice(-2)}).join('').toUpperCase()}
+var IC={copy:'<svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',dl:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>',
+ ok:'<svg class="ic" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>',l:'<svg class="ic" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>',r:'<svg class="ic" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>',
+ s:'<svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+ rot:'<svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>',
+ img:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 8"/></svg>'};
 
-function carSvg(i){
-  var rgb=(i.paint&&i.paint.rgb)||[236,235,230];
-  var body='rgb('+rgb.join(',')+')',lum=rgb[0]*.3+rgb[1]*.59+rgb[2]*.11,line=lum<60?'#9a9a95':'#6f6f6a';
-  var mark=esc((i.model||'').slice(0,9));
-  function wheel(cx){var s='<circle cx="'+cx+'" cy="88" r="23" fill="#10131a"/><circle cx="'+cx+'" cy="88" r="19" fill="#07080b"/><circle cx="'+cx+'" cy="88" r="13" fill="#CFCFCA" stroke="#8d8d86"/><g stroke="#8d8d86" stroke-width="2.2" stroke-linecap="round">';
-    [[0,-11,0,11],[-11,0,11,0],[-8,-8,8,8],[8,-8,-8,8]].forEach(function(l){s+='<line x1="'+(cx+l[0])+'" y1="'+(88+l[1])+'" x2="'+(cx+l[2])+'" y2="'+(88+l[3])+'"/>'});
-    return s+'</g><circle cx="'+cx+'" cy="88" r="3.5" fill="#6f6f6a"/>';}
-  return '<svg class="car" viewBox="0 0 320 132" role="img" aria-label="Ilustrasi mobil">'
-   +'<polygon points="190,0 240,0 150,132 100,132" fill="#fff" opacity=".07"/><polygon points="252,0 272,0 182,132 162,132" fill="#fff" opacity=".05"/>'
-   +'<text x="14" y="54" font-size="'+(mark.length>5?38:54)+'" font-weight="700" fill="#fff" opacity=".08" font-family="system-ui,sans-serif">'+mark+'</text>'
-   +'<ellipse cx="160" cy="116" rx="140" ry="6" fill="#000" opacity=".5"/><g transform="translate(0,8)">'
-   +'<path d="M20 96 L20 80 Q22 70 44 66 L100 60 Q116 42 140 36 Q150 34 168 34 L196 36 Q214 40 232 58 L284 64 Q300 68 300 82 L300 96 Z" fill="'+body+'" stroke="'+line+'" stroke-width="1.2" stroke-linejoin="round"/>'
-   +'<path d="M20 88 L300 88 L300 96 L20 96 Z" fill="#000" opacity=".16"/>'
-   +'<path d="M118 58 Q130 44 146 41 L192 41 Q204 44 218 58 Z" fill="#56677A" stroke="'+line+'"/><path d="M130 54 Q138 46 150 44 L158 44 L146 54 Z" fill="#7C90A5"/>'
-   +'<line x1="170" y1="41" x2="170" y2="58" stroke="'+line+'"/><path d="M156 62 L158 88 M232 62 L234 88" stroke="'+line+'" fill="none"/>'
-   +'<rect x="160" y="68" width="12" height="2.5" rx="1.2" fill="'+line+'"/><rect x="21" y="72" width="13" height="7" rx="3" fill="#F5C04A" stroke="'+line+'" stroke-width=".8"/><rect x="288" y="70" width="11" height="7" rx="3" fill="#C4443A" stroke="'+line+'" stroke-width=".8"/>'
-   +wheel(78)+wheel(248)+'</g></svg>';
-}
-
-function copy(t,ta,st){
-  function ok(){say(st,'Tersalin, semua isi')}
-  function fb(){ta.focus();ta.select();try{document.execCommand('copy');ok()}catch(e){st.textContent='Gagal, salin manual'}}
+function clip(t,ok,fail){
+  function fb(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){fail&&fail()}ta.remove()}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
 }
+function copy(t,ta,st){clip(t,function(){say(st,T('okCopy'))},function(){ta.focus();ta.select();st.textContent=T('failCopy')})}
 function say(el,m){el.textContent=m;setTimeout(function(){el.textContent=''},2500)}
 function save(t,n,st){
-  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=n;document.body.appendChild(a);a.click();a.remove();say(st,'Disimpan: '+n)}
-  catch(e){st.textContent='Gagal simpan, pakai Salin'}
+  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=n;document.body.appendChild(a);a.click();a.remove();say(st,T('saved')+n)}
+  catch(e){st.textContent=T('failSave')}
 }
+/* tombol kode warna yang bisa disalin */
+function hexBtn(rgb,small){
+  var h=hex(rgb),b=document.createElement('button');b.className='hex'+(small?' hexs':'');b.setAttribute('aria-label',T('copyHex')+' '+h);
+  b.innerHTML='<i style="background:'+h+'"></i><span>'+h+'</span>'+IC.copy;
+  b.onclick=function(){clip(h,function(){b.classList.add('ok');b.innerHTML='<i style="background:'+h+'"></i><span>'+T('copied')+'</span>'+IC.ok;
+    setTimeout(function(){b.classList.remove('ok');b.innerHTML='<i style="background:'+h+'"></i><span>'+h+'</span>'+IC.copy},1600)})};
+  return b;
+}
+function lbl(c){var m=/^Mobil (\d+)$/.exec(c.label);return m?T('carN',{n:m[1]}):c.label}
+function rgbArr(c){return (c.info&&c.info.paint&&c.info.paint.rgb)||[200,200,200]}
+function rgbOf(c){return 'rgb('+rgbArr(c).join(',')+')'}
+function typeOf(c){return (c.info&&(c.info.modelName||c.info.model))||T('noInfo')}
+function subOf(c){var a=[];if(c.info&&c.info.player)a.push(c.info.player);if(c.info&&c.info.modelName&&c.info.modelName!==c.label)a.push(c.info.modelName);return a.join(' · ')}
+function go(ci){curCar=(ci+cars.length)%cars.length;curTab=null;render()}
 
 function infoView(i){
-  var w=document.createElement('div'),rows=[];
-  function row(a,b){if(b)rows.push('<tr><td>'+a+'</td><td>'+b+'</td></tr>')}
-  row('Pemilik',esc(i.player));row('Judul mobil',esc(i.title));
-  row('Model',esc(i.modelName||i.model)+(i.model&&i.modelName!==i.model?' <span class="tag">('+esc(i.model)+')</span>':''));
-  if(i.engine)row('Mesin',esc(i.engine.name)+(i.engine.kit!==null?' · kit '+esc(i.engine.kit):''));
-  if(i.rimNames&&i.rimNames.length){var u={};i.rimNames.forEach(function(x){u[x]=(u[x]||0)+1});row('Velg',Object.keys(u).map(function(k){return esc(k)+' ×'+u[k]}).join(', '))}
-  if(i.paint){var sw=i.paint.rgb?'<span class="sw" style="background:rgb('+i.paint.rgb.join(',')+')"></span>#'+i.paint.rgb.map(function(v){return('0'+v.toString(16)).slice(-2)}).join('').toUpperCase()+' <span class="tag">(perkiraan)</span> · ':'';
-    row('Cat',sw+esc(i.paint.mat.replace(/^CarPaint/,'')||'Default'))}
-  var t=document.createElement('table');t.className='info';t.innerHTML=rows.join('');w.appendChild(t);
+  var w=document.createElement('div'),t=document.createElement('table');t.className='info';
+  function row(a,b){if(b===null||b===undefined||b==='')return;var tr=document.createElement('tr'),c1=document.createElement('td'),c2=document.createElement('td');c1.textContent=a;if(typeof b==='string')c2.innerHTML=b;else c2.appendChild(b);tr.appendChild(c1);tr.appendChild(c2);t.appendChild(tr)}
+  row(T('owner'),esc(i.player||''));row(T('ctitle'),esc(i.title||''));
+  row(T('model'),esc(i.modelName||i.model||'')+(i.model&&i.modelName!==i.model?' <span class="tag">('+esc(i.model)+')</span>':''));
+  if(i.engine)row(T('engine'),esc(i.engine.name)+(i.engine.kit!==null?' · kit '+esc(i.engine.kit):''));
+  if(i.rimNames&&i.rimNames.length){var u={};i.rimNames.forEach(function(x){u[x]=(u[x]||0)+1});row(T('rims').replace(' ×4',''),Object.keys(u).map(function(k){return esc(k)+' ×'+u[k]}).join(', '))}
+  if(i.paint){var pc=document.createElement('div');pc.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:8px';
+    if(i.paint.rgb){pc.appendChild(hexBtn(i.paint.rgb,true));var ap=document.createElement('span');ap.className='tag';ap.textContent='('+T('approx')+')';pc.appendChild(ap)}
+    var mt=document.createElement('span');mt.textContent=i.paint.mat.replace(/^CarPaint/,'')||'Default';pc.appendChild(mt);row(T('paint'),pc)}
+  w.appendChild(t);
   var order=['Body & eksterior','Interior','Baut roda','Suspensi','Rem','Lainnya'],g={},plain=[];
   i.parts.forEach(function(p){(g[p.cat]=g[p.cat]||[]).push(p)});
   order.concat(Object.keys(g).filter(function(k){return order.indexOf(k)<0})).forEach(function(k){
-    if(!g[k])return;var h=document.createElement('div');h.className='cat';h.textContent=k;w.appendChild(h);plain.push('['+k+']');
+    if(!g[k])return;var kn=L[lang].cat[k]||k,h=document.createElement('div');h.className='cat';h.textContent=kn;w.appendChild(h);plain.push('['+kn+']');
     g[k].forEach(function(p){var e=document.createElement('div');e.className='part';e.innerHTML=esc(p.name)+'<small>'+esc(p.raw)+'</small>';w.appendChild(e);plain.push('- '+p.name+'  ('+p.raw+')')});
   });
   var st=document.createElement('span');st.className='st2';
   var ta=document.createElement('textarea');ta.style.display='none';
-  var txt=['Model: '+(i.modelName||i.model),'Mesin: '+(i.engine?i.engine.name+(i.engine.kit!==null?' kit '+i.engine.kit:''):'-'),'Velg: '+(i.rimNames||[]).join(', ')].concat(plain).join('\n');
+  var txt=[T('model')+': '+(i.modelName||i.model),T('engine')+': '+(i.engine?i.engine.name+(i.engine.kit!==null?' kit '+i.engine.kit:''):'-'),T('rims').replace(' ×4','')+': '+(i.rimNames||[]).join(', ')]
+    .concat(i.paint&&i.paint.rgb?[T('paint')+': '+hex(i.paint.rgb)]:[]).concat(plain).join('\n');
   ta.value=txt;w.appendChild(ta);
   var r=document.createElement('div');r.className='acts';
-  var b=document.createElement('button');b.className='btn';b.innerHTML=IC.copy+'Salin daftar part';b.onclick=function(){copy(txt,ta,st)};
+  var b=document.createElement('button');b.className='btn';b.innerHTML=IC.copy+esc(T('copyParts'));b.onclick=function(){copy(txt,ta,st)};
   r.appendChild(b);w.appendChild(r);var s2=document.createElement('div');s2.style.marginTop='8px';s2.appendChild(st);w.appendChild(s2);
   return w;
 }
 
+/* panggung mobil: 3D + foto asli */
+function stage(c){
+  var i=c.info,rgb=rgbArr(c),model=(i&&i.model)||c.label,box=document.createElement('div');box.className='card stage';
+  box.innerHTML='<div class="vt"><button data-v="3d">'+T('v3d')+'</button><button data-v="photo">'+esc(T('vPhoto'))+'</button></div><div class="mk">'+esc(model)+'</div><div class="sv"></div>'
+   +'<div class="cap"><span class="nmx">'+esc((i&&i.modelName)||lbl(c))+'</span></div>'
+   +'<div class="specs"><div class="spec"><small>'+T('engine')+'</small><b>'+esc(i&&i.engine?i.engine.name:'-')+'</b></div><div class="spec"><small>'+T('rims')+'</small><b>'+esc(i&&i.rimNames&&i.rimNames[0]||'-')+'</b></div><div class="spec"><small>'+T('paint')+'</small><b>'+esc(i&&i.paint?(i.paint.mat.replace(/^CarPaint/,'')||'Default'):'-')+'</b></div></div>'
+   +'<div class="note">'+esc(T('note'))+'</div>';
+  box.querySelector('.cap').appendChild(hexBtn(rgb));
+  box.querySelectorAll('.vt button').forEach(function(b){b.className=b.getAttribute('data-v')===curView?'on':'';b.onclick=function(){if(curView===b.getAttribute('data-v'))return;curView=b.getAttribute('data-v');render()}});
+  var sv=box.querySelector('.sv');
+  if(curView==='3d'){
+    sv.innerHTML='<canvas aria-label="3D"></canvas><div class="hint">'+IC.rot+'<span>'+esc(T('drag'))+'</span></div>';
+    setTimeout(function(){var cv=sv.querySelector('canvas');if(!cv.isConnected)return;view=new Car3D(cv,rgb,camera||{});},0);
+  }else{
+    view=null;var file='cars/'+model.replace(/[^\w\-]/g,'_');
+    sv.innerHTML='<div class="photo">'+IC.img+'<span>'+esc(T('noPhoto'))+'</span><code>www/'+esc(file)+'.jpg</code><span style="font-size:11.5px;color:var(--dim)">'+esc(T('photoSub'))+'</span></div>';
+    var ph=sv.querySelector('.photo'),im=new Image(),ext=['.jpg','.png','.webp'],k=0;im.alt=model;im.decoding='async';
+    im.onload=function(){ph.className='photo has';ph.innerHTML='';ph.appendChild(im)};
+    im.onerror=function(){if(++k<ext.length)im.src=file+ext[k]};im.src=file+ext[0];
+  }
+  return box;
+}
+
+function fileMeta(){$('fm').textContent=cars.length+' '+T('cars')+(inf?' · ±'+mmss(inf.seconds)+' · '+inf.frames+' '+T('frames'):'')}
+
 function render(){
+  if(view){camera=view.get();view=null}
   var o=$('out');o.innerHTML='';
   $('start').style.display=buf?'none':'';$('filebar').style.display=buf?'':'none';$('optbox').style.display=buf?'':'none';
   if(!buf)return;
-  if(!cars.length){o.innerHTML='<div class="glass pane warn">Blok livery tidak ketemu di file ini. Mungkin livery-nya disimpan di server (bukan di dalam replay).</div>';return;}
+  if(!cars.length){o.innerHTML='<div class="card pane warn">'+esc(T('noBlock'))+'</div>';return;}
   if(curCar>=cars.length)curCar=0;
   var opts={swapFlag:$('swapFlag').checked,bracket:$('bracket').value};
-  var bar=document.createElement('div');bar.className='tabs';
-  cars.forEach(function(c,ci){
-    var rgb=(c.info&&c.info.paint&&c.info.paint.rgb)||[200,200,200];
-    var t=document.createElement('button');t.className='tab'+(ci===curCar?' on':'');
-    t.innerHTML='<div class="t1"><span>'+esc(c.label)+'</span><span class="dot" style="background:rgb('+rgb.join(',')+')"></span></div><small>'+esc((c.info&&c.info.player)||'')+(c.info&&c.info.modelName?' · '+esc(c.info.modelName):'')+'</small>';
-    t.onclick=function(){curCar=ci;curTab=null;render()};bar.appendChild(t);
-  });
-  o.appendChild(bar);
-  var c=cars[curCar],tabs=[];
-  if(c.info){
-    var i=c.info,hc=document.createElement('div');hc.className='glass carcard';
-    var rn=i.rimNames&&i.rimNames[0]||'-';
-    hc.innerHTML=carSvg(i)+'<div class="specs"><div class="spec"><small>Mesin</small><b>'+esc(i.engine?i.engine.name:'-')+'</b></div><div class="spec"><small>Velg ×4</small><b>'+esc(rn)+'</b></div><div class="spec"><small>Cat</small><b>'+esc(i.paint?(i.paint.mat.replace(/^CarPaint/,'')||'Default'):'-')+'</b></div></div><div class="note">Ilustrasi, bukan tampilan asli game · warna cat perkiraan</div>';
-    o.appendChild(hc);
-  }
+  var c=cars[curCar],multi=cars.length>1;
+
+  var pk=document.createElement('div');pk.className='picker';
+  if(multi){var pv=document.createElement('button');pv.className='nav';pv.setAttribute('aria-label',T('prev'));pv.innerHTML=IC.l;pv.onclick=function(){go(curCar-1)};pk.appendChild(pv)}
+  var cu=document.createElement('button');cu.className='cur';var sb=subOf(c);
+  cu.innerHTML='<span class="stripe" style="background:'+rgbOf(c)+'"></span><div class="tx"><small>'+T('carOf',{a:curCar+1,b:cars.length})+'</small><b>'+esc(lbl(c))+'</b>'+(sb?'<span>'+esc(sb)+'</span>':'')+'</div>'+(multi?'<span class="sr">'+IC.s+'</span>':'');
+  if(multi){cu.onclick=openSheet;cu.setAttribute('aria-label',T('pickCar'))}else cu.style.cursor='default';
+  pk.appendChild(cu);
+  if(multi){var nx=document.createElement('button');nx.className='nav';nx.setAttribute('aria-label',T('next'));nx.innerHTML=IC.r;nx.onclick=function(){go(curCar+1)};pk.appendChild(nx)}
+  o.appendChild(pk);
+
+  o.appendChild(stage(c));
+
+  var tabs=[];
   c.blocks.forEach(function(b){tabs.push({k:b.role,l:b.role==='body'?'Body':b.role==='window'?'Window':'Extra',n:b.layers-1,b:b})});
-  if(c.images&&c.images.length)tabs.push({k:'img',l:'Gambar',n:c.images.length});
-  if(c.info)tabs.push({k:'detail',l:'Detail',n:c.info.parts.length});
-  if(!tabs.length){var d0=document.createElement('div');d0.className='glass pane warn';d0.textContent='Tidak ada data yang bisa ditampilkan untuk mobil ini.';o.appendChild(d0);return}
+  if(c.images&&c.images.length)tabs.push({k:'img',l:T('tabImg'),n:c.images.length});
+  if(c.info)tabs.push({k:'detail',l:T('tabDetail'),n:c.info.parts.length});
+  if(!tabs.length){var d0=document.createElement('div');d0.className='card pane warn';d0.textContent=T('noData');o.appendChild(d0);return}
   if(!curTab||!tabs.some(function(t){return t.k===curTab}))curTab=tabs[0].k;
   var sub=document.createElement('div');sub.className='seg';
-  tabs.forEach(function(t){var x=document.createElement('button');x.className='st'+(t.k===curTab?' on':'');x.innerHTML=t.l+(t.n!==undefined?'<span>'+t.n+'</span>':'');x.onclick=function(){curTab=t.k;render()};sub.appendChild(x)});
+  tabs.forEach(function(t){var x=document.createElement('button');x.className='st'+(t.k===curTab?' on':'');x.innerHTML=esc(t.l)+(t.n!==undefined?'<span>'+t.n+'</span>':'');x.onclick=function(){curTab=t.k;render()};sub.appendChild(x)});
   o.appendChild(sub);
-  var box=document.createElement('div');box.className='glass pane';
+  var box=document.createElement('div');box.className='card pane';
   var cur=tabs.filter(function(t){return t.k===curTab})[0];
   if(cur.b){
     var b=cur.b,cap=b.role==='body'?1300:b.role==='window'?500:null,n=b.layers-1;
     var txt=FRLivery.format(buf,b,opts),nm=(c.label+'_livery_'+b.role).replace(/[^\w\-]/g,'_')+'.txt';
-    box.innerHTML='<div class="ph"><b>Livery '+b.role+'</b><span class="tag">'+n+(cap?' / '+cap:'')+' layer'+(cap&&n>cap?' · <span class="warn">melebihi batas</span>':'')+'</span></div>'
+    box.innerHTML='<div class="ph"><b>Livery '+b.role+'</b><span class="tag">'+n+(cap?' / '+cap:'')+' '+T('layer')+(cap&&n>cap?' · <span class="warn">'+T('over')+'</span>':'')+'</span></div>'
       +(cap?'<div class="bar"><i style="width:'+Math.min(100,Math.round(n/cap*100))+'%"></i></div>':'')
-      +'<textarea readonly></textarea><div class="acts"><button class="btn cp">'+IC.copy+'Salin semua</button><button class="ghost dl">'+IC.dl+' .txt</button></div><div class="st2" style="margin-top:8px;min-height:16px"></div>';
+      +'<textarea readonly></textarea><div class="acts"><button class="btn cp">'+IC.copy+esc(T('copyAll'))+'</button><button class="ghost dl">'+IC.dl+' .txt</button></div><div class="st2" style="margin-top:8px;min-height:16px"></div>';
     var ta=box.querySelector('textarea');ta.value=txt;var st=box.querySelector('.st2');
     box.querySelector('.cp').onclick=function(){copy(txt,ta,st)};box.querySelector('.dl').onclick=function(){save(txt,nm,st)};
   }else if(cur.k==='img'){
-    box.innerHTML='<div class="ph"><b>Gambar livery</b><span class="tag">tertanam di replay</span></div><div class="imgs"></div>';
+    box.innerHTML='<div class="ph"><b>'+esc(T('imgs'))+'</b><span class="tag">'+esc(T('embedded'))+'</span></div><div class="imgs"></div>';
     c.images.forEach(function(x){
       var url=URL.createObjectURL(new Blob([new Uint8Array(buf,x.start,x.end-x.start)],{type:x.type}));
-      var fg=document.createElement('figure'),im=document.createElement('img');im.src=url;
+      var fg=document.createElement('figure'),im=document.createElement('img');im.src=url;im.decoding='async';
       var cp=document.createElement('figcaption'),ty=x.type==='image/png'?'PNG':'JPEG',kb=Math.round((x.end-x.start)/1024);
-      cp.textContent=ty+' · '+kb+' KB · tahan lama buat simpan';
-      im.onload=function(){cp.textContent=ty+' '+im.naturalWidth+'×'+im.naturalHeight+' · '+kb+' KB · tahan lama buat simpan'};
+      cp.textContent=ty+' · '+kb+' KB · '+T('hold');
+      im.onload=function(){cp.textContent=ty+' '+im.naturalWidth+'×'+im.naturalHeight+' · '+kb+' KB · '+T('hold')};
       fg.appendChild(im);fg.appendChild(cp);box.querySelector('.imgs').appendChild(fg);
     });
   }else if(cur.k==='detail'){box.appendChild(infoView(c.info))}
-  if(!c.blocks.length){var n2=document.createElement('div');n2.className='warn';n2.style.marginTop='10px';n2.textContent='Livery mobil ini tidak ada di dalam replay (kemungkinan disimpan di server), jadi tidak bisa diekstrak.';box.appendChild(n2)}
+  if(!c.blocks.length){var n2=document.createElement('div');n2.className='warn';n2.style.marginTop='10px';n2.textContent=T('notIn');box.appendChild(n2)}
   o.appendChild(box);
-  var a=bar.querySelector('.on');if(a&&a.scrollIntoView)a.scrollIntoView({inline:'center',block:'nearest'});
 }
+window.addEventListener('resize',function(){if(view)view.draw()});
 
+/* ---------- lembar cari mobil ---------- */
+var fType='',isOpen=false;
+function hay(c,ci){var i=c.info||{};return [c.label,lbl(c),i.model,i.modelName,i.player,i.title,'mobil '+(ci+1),'car '+(ci+1),String(ci+1)].join(' ').toLowerCase()}
+function drawChips(){
+  var cnt={},ord=[];
+  cars.forEach(function(c){var t=typeOf(c);if(!cnt[t]){cnt[t]=0;ord.push(t)}cnt[t]++});
+  var h='<button class="chip'+(fType===''?' on':'')+'">'+esc(T('all'))+'<i>'+cars.length+'</i></button>';
+  if(ord.length>1)ord.sort(function(a,b){return cnt[b]-cnt[a]||a.localeCompare(b)}).forEach(function(t){h+='<button class="chip'+(fType===t?' on':'')+'" data-k="'+esc(t)+'">'+esc(t)+'<i>'+cnt[t]+'</i></button>'});
+  $('chips').innerHTML=h;
+}
+function drawList(){
+  var q=$('q').value.trim().toLowerCase(),words=q?q.split(/\s+/):[],h='',n=0;
+  $('sbox').className='search'+(q?' has':'');
+  cars.forEach(function(c,ci){
+    if(fType&&typeOf(c)!==fType)return;
+    if(words.length){var s=hay(c,ci);if(!words.every(function(w){return s.indexOf(w)>=0}))return}
+    n++;var sb=subOf(c);
+    h+='<button class="ci'+(ci===curCar?' on':'')+'" data-i="'+ci+'"><span class="dt" style="background:'+rgbOf(c)+'"></span><div class="tx"><b>'+esc(lbl(c))+'</b><span>'+esc(sb||T('noInfoCar'))+'</span></div><em>'+(ci+1)+'</em></button>';
+  });
+  $('list').innerHTML=h||'<div class="empty">'+esc(T('empty'))+(q?' '+esc(T('emptyQ'))+' “'+esc(q)+'”':'')+'.<br>'+esc(T('tryOther'))+'</div>';
+  $('cnt').textContent=n+' / '+cars.length;
+}
+function openSheet(){
+  if(isOpen)return;isOpen=true;
+  drawChips();drawList();
+  $('picker').classList.add('open');$('picker').setAttribute('aria-hidden','false');document.body.classList.add('lock');
+  var a=$('list').querySelector('.on');if(a)a.scrollIntoView({block:'center'});
+  try{history.pushState({sheet:1},'')}catch(e){}
+}
+function closeSheet(fromPop){
+  if(!isOpen)return;isOpen=false;
+  $('picker').classList.remove('open');$('picker').setAttribute('aria-hidden','true');document.body.classList.remove('lock');$('q').blur();
+  if(!fromPop&&history.state&&history.state.sheet)history.back();
+}
+window.addEventListener('popstate',function(){closeSheet(true)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
+$('scrim').onclick=function(){closeSheet()};$('xbtn').onclick=function(){closeSheet()};
+$('q').oninput=drawList;
+$('clr').onclick=function(){$('q').value='';drawList();$('q').focus()};
+$('chips').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;fType=b.getAttribute('data-k')||'';drawChips();drawList();$('list').scrollTop=0};
+$('list').onclick=function(e){var b=e.target.closest('.ci');if(!b)return;curCar=+b.getAttribute('data-i');curTab=null;closeSheet();render()};
+
+/* geser kiri/kanan untuk ganti mobil (kecuali di area 3D) */
 var sx=null,sy=null;
 document.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
 document.addEventListener('touchend',function(e){
-  if(sx===null||cars.length<2)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
-  if(e.target.tagName==='TEXTAREA'||(e.target.closest&&e.target.closest('.tabs,.seg')))return;
-  if(Math.abs(dx)>90&&Math.abs(dy)<50){curCar=(curCar+(dx<0?1:-1)+cars.length)%cars.length;curTab=null;render()}
+  if(sx===null||cars.length<2||isOpen)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
+  if(e.target.tagName==='TEXTAREA'||e.target.tagName==='CANVAS'||(e.target.closest&&e.target.closest('.seg,.chips,.picker,.stage')))return;
+  if(Math.abs(dx)>90&&Math.abs(dy)<50)go(curCar+(dx<0?1:-1));
 },{passive:true});
+
+document.querySelectorAll('.lang button').forEach(function(b){b.onclick=function(){lang=b.getAttribute('data-l');try{localStorage.setItem('frl-lang',lang)}catch(e){}applyLang()}});
 
 $('f').onchange=function(e){
   var f=e.target.files[0];if(!f)return;$('fn').textContent=f.name;
   var r=new FileReader();
   r.onload=function(){
-    buf=r.result;curCar=0;curTab=null;
+    buf=r.result;curCar=0;curTab=null;fType='';$('q').value='';
     try{cars=FRLivery.extract(buf)}catch(x){cars=[]}
-    var inf=FRLivery.replayInfo(buf);
-    $('fm').textContent=cars.length+' mobil'+(inf?' · ±'+mmss(inf.seconds)+' · '+inf.frames+' frame':'');
-    render();
+    inf=FRLivery.replayInfo(buf);fileMeta();render();
   };
   r.readAsArrayBuffer(f);
 };
 $('swapFlag').onchange=render;$('bracket').onchange=render;
+applyLang();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
 </body>
