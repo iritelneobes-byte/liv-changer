@@ -175,17 +175,51 @@
     return info;
   }
 
+  /* gambar tertanam (JPEG/PNG) kalau livery disimpan sebagai gambar */
+  function findImages(u8) {
+    var out = [], n = u8.length, i, j;
+    for (i = 0; i + 8 < n; i++) {
+      if (u8[i] === 0xff && u8[i + 1] === 0xd8 && u8[i + 2] === 0xff) {
+        j = i + 2; var end = -1;
+        while (j + 4 < n) {
+          if (u8[j] !== 0xff) break;
+          var mk = u8[j + 1];
+          if (mk === 0xda) {
+            j += 2 + ((u8[j + 2] << 8) | u8[j + 3]);
+            for (; j + 1 < n; j++) if (u8[j] === 0xff && u8[j + 1] !== 0 && !(u8[j + 1] >= 0xd0 && u8[j + 1] <= 0xd7) && u8[j + 1] !== 0xff) break;
+            if (u8[j + 1] === 0xd9) end = j + 2;
+            break;
+          }
+          j += 2 + ((u8[j + 2] << 8) | u8[j + 3]);
+        }
+        if (end > 0) { out.push({ type: 'image/jpeg', start: i, end: end }); i = end - 1; }
+      } else if (u8[i] === 0x89 && u8[i + 1] === 0x50 && u8[i + 2] === 0x4e && u8[i + 3] === 0x47) {
+        j = i + 8; var fin = -1;
+        while (j + 12 <= n) {
+          var len = ((u8[j] << 24) | (u8[j + 1] << 16) | (u8[j + 2] << 8) | u8[j + 3]) >>> 0;
+          var tp = String.fromCharCode(u8[j + 4], u8[j + 5], u8[j + 6], u8[j + 7]);
+          j += 12 + len;
+          if (tp === 'IEND') { fin = j; break; }
+          if (len > n) break;
+        }
+        if (fin > 0) { out.push({ type: 'image/png', start: i, end: fin }); i = fin - 1; }
+      }
+    }
+    return out;
+  }
+
   /* kelompokkan: tiap mobil = satu wilayah di antara blok mesin; livery body/window ikut wilayahnya */
   function extract(buf) {
     var u8 = new Uint8Array(buf), roots = findRoots(buf), cars = [];
     var str = ''; for (var o = 0; o < u8.length; o += 65536) str += String.fromCharCode.apply(null, u8.subarray(o, Math.min(o + 65536, u8.length)));
-    var secs = enginesSections(str);
+    var secs = enginesSections(str), imgs = findImages(u8);
     if (secs.length) {
       var prevEnd = 0;
       secs.forEach(function (sec, i) {
         var info = carInfo(u8, str, prevEnd, sec.idx, sec.end, sec);
         var car = { label: info.model || ('Mobil ' + (i + 1)), info: info, blocks: [] };
         roots.forEach(function (r) { if (r.start >= prevEnd && r.start < sec.idx) car.blocks.push(r); });
+        car.images = imgs.filter(function (im) { return im.start >= prevEnd && im.start < (secs[i + 1] ? secs[i + 1].idx : u8.length); });
         cars.push(car);
         prevEnd = sec.end;
       });
@@ -193,7 +227,7 @@
       roots.forEach(function (r) {
         var c = cars[cars.length - 1];
         if (c && r.start - c.blocks[c.blocks.length - 1].end <= 40) c.blocks.push(r);
-        else cars.push({ label: carLabel(u8, r.start), info: null, blocks: [r] });
+        else cars.push({ label: carLabel(u8, r.start), info: null, blocks: [r], images: [] });
       });
     }
     cars.forEach(function (c, i) {

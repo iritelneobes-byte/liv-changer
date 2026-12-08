@@ -25,6 +25,7 @@ details summary{cursor:pointer;color:var(--mut)}
 .info{font-size:13px;margin:8px 0}.info td{padding:2px 10px 2px 0;vertical-align:top}.info td:first-child{color:var(--mut);white-space:nowrap}
 .cat{margin:10px 0 2px;font-weight:700;font-size:13px;color:var(--acc)}
 .part{font-size:13px;padding:3px 0;border-bottom:1px solid var(--bd)}.part small{display:block;color:var(--mut);font-size:10.5px;word-break:break-all}
+.imgs{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.imgs figure{margin:0;width:calc(50% - 5px)}.imgs img{width:100%;border-radius:8px;border:1px solid var(--bd);background:repeating-conic-gradient(#222 0 25%,#333 0 50%) 0 0/16px 16px}.imgs figcaption{font-size:11px;color:var(--mut)}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #555;vertical-align:-2px;margin-right:6px}
 select,.opt{background:#0b0d11;color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:6px}
 </style>
@@ -59,7 +60,18 @@ function render(){
     var d=document.createElement('div'); d.className='card';
     d.innerHTML='<b>'+esc((c.info&&c.info.modelName)||c.label)+'</b>';
     if(c.info) d.appendChild(infoView(c.info));
-    if(!c.blocks.length){var n=document.createElement('div');n.className='tag warn';n.style.marginTop='8px';n.textContent='Livery mobil ini tidak ada di dalam replay (kemungkinan disimpan di server), jadi tidak bisa diekstrak.';d.appendChild(n);}
+    if(c.images&&c.images.length){
+      var im=document.createElement('div');im.innerHTML='<div class="cat">Gambar livery (tertanam di replay)</div><div class="imgs"></div>';
+      c.images.forEach(function(x,k){
+        var url=URL.createObjectURL(new Blob([new Uint8Array(buf,x.start,x.end-x.start)],{type:x.type}));
+        var fg=document.createElement('figure'),i=document.createElement('img');i.src=url;i.alt='livery '+(k+1);
+        var cp=document.createElement('figcaption');cp.textContent=(x.type==='image/png'?'PNG':'JPEG')+' · '+Math.round((x.end-x.start)/1024)+' KB · tahan lama buat simpan';
+        i.onload=function(){cp.textContent=(x.type==='image/png'?'PNG':'JPEG')+' '+i.naturalWidth+'×'+i.naturalHeight+' · '+Math.round((x.end-x.start)/1024)+' KB · tahan lama buat simpan'};
+        fg.appendChild(i);fg.appendChild(cp);im.querySelector('.imgs').appendChild(fg);
+      });
+      d.appendChild(im);
+    }
+    if(!c.blocks.length&&!(c.images&&c.images.length)){var n=document.createElement('div');n.className='tag warn';n.style.marginTop='8px';n.textContent='Livery mobil ini tidak ada di dalam replay (kemungkinan disimpan di server), jadi tidak bisa diekstrak.';d.appendChild(n);}
     c.blocks.forEach(function(b,bi){
       var cap=b.role==='body'?1300:b.role==='window'?500:null;
       var txt=FRLivery.format(buf,b,opts), nm=(c.label+'_livery_'+b.role).replace(/[^\w\-]/g,'_')+'.txt';
