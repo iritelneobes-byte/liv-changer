@@ -87,6 +87,15 @@ select{background:transparent;color:var(--fg);border:0;font:inherit}select optio
 .info{font-size:13px;margin:4px 0 8px;width:100%}.info td{padding:3px 12px 3px 0;vertical-align:top}.info td:first-child{color:var(--mut);white-space:nowrap}
 .cat{margin:16px 0 4px;font-weight:600;font-size:13px;color:var(--mut)}
 .part{font-size:13.5px;padding:8px 0;border-bottom:1px solid var(--line)}.part small{display:block;color:var(--dim);font-size:10.5px;word-break:break-all;margin-top:1px}
+.part .pn,.part small.pr{cursor:pointer;border-radius:6px;-webkit-user-select:text;user-select:text}
+.part .pn{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px;margin:0 -4px}
+.part .pn svg{width:14px;height:14px;opacity:.45;flex:0 0 auto}
+.part .pn:active,.part small.pr:active{background:rgba(255,255,255,.14)}
+.part small.pr{padding:2px 4px;margin:0 -4px}
+.cat{display:flex;align-items:center;justify-content:space-between}.cat button{font:inherit;font-size:12px;font-weight:600;color:var(--fg);background:rgba(255,255,255,.1);border:1px solid var(--line);border-radius:9px;padding:4px 10px}
+.hint2{font-size:12px;color:var(--mut);margin:8px 0 2px}
+#toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,20px);background:rgba(255,255,255,.95);color:#04060C;font-weight:600;font-size:13.5px;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:88vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 .imgs{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.imgs figure{margin:0;width:calc(50% - 5px)}.imgs img{width:100%;border-radius:12px;border:1px solid var(--line);background:repeating-conic-gradient(#1a2030 0 25%,#242c40 0 50%) 0 0/16px 16px}.imgs figcaption{font-size:11px;color:var(--mut);margin-top:3px}
 .sw{display:inline-block;width:12px;height:12px;border-radius:4px;border:1px solid rgba(255,255,255,.5);vertical-align:-2px;margin-right:6px}
 
@@ -209,6 +218,7 @@ select{background:transparent;color:var(--fg);border:0;font:inherit}select optio
 </details>
 
 <div id="out"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <div id="picker" aria-hidden="true">
   <div class="scrim" id="scrim"></div>
@@ -233,7 +243,7 @@ var L={
   notIn:'Livery mobil ini tidak ada di dalam replay (kemungkinan disimpan di server), jadi tidak bisa diekstrak.',
   engine:'Mesin',rims:'Velg ×4',paint:'Cat',v3d:'3D',vPhoto:'Foto asli',drag:'Geser untuk putar mobil',
   note:'Model 3D umum, bukan bentuk persis mobilnya. Warna cat perkiraan.',noPhoto:'Belum ada foto',photoHow:'Taruh foto di',photoSub:'Foto mobil standar (tanpa livery)',
-  copyHex:'Salin kode warna',copied:'Tersalin',layer:'layer',over:'melebihi batas',copyAll:'Salin semua',tabImg:'Gambar',tabDetail:'Detail',
+  copyHex:'Salin kode warna',unknown:'tidak diketahui',tapCopy:'Ketuk nama part untuk menyalin. Ketuk tulisan kecil untuk menyalin nama prefab-nya.',front:'Depan',rear:'Belakang',rimOrder:'urutan perkiraan',copyCat:'Salin kategori',noPaintNote:'Warna cat tidak ada di replay, jadi model 3D dibiarkan abu-abu.',copied:'Tersalin',layer:'layer',over:'melebihi batas',copyAll:'Salin semua',tabImg:'Gambar',tabDetail:'Detail',
   imgs:'Gambar livery',embedded:'tertanam di replay',hold:'tahan lama buat simpan',owner:'Pemilik',ctitle:'Judul mobil',model:'Model',approx:'perkiraan',
   copyParts:'Salin daftar part',okCopy:'Tersalin, semua isi',failCopy:'Gagal, salin manual',saved:'Disimpan: ',failSave:'Gagal simpan, pakai Salin',
   pickCar:'Pilih mobil',search:'Cari model, pemilik, nomor…',all:'Semua',noInfo:'Tanpa info',noInfoCar:'Tanpa info mobil',
@@ -247,7 +257,7 @@ var L={
   notIn:'This car’s livery isn’t inside the replay (it’s probably stored on the server), so it can’t be extracted.',
   engine:'Engine',rims:'Wheels ×4',paint:'Paint',v3d:'3D',vPhoto:'Real photo',drag:'Drag to rotate the car',
   note:'Generic 3D model, not the car’s exact shape. Paint color is approximate.',noPhoto:'No photo yet',photoHow:'Add a photo at',photoSub:'Stock car photo (no livery)',
-  copyHex:'Copy color code',copied:'Copied',layer:'layers',over:'over the limit',copyAll:'Copy all',tabImg:'Images',tabDetail:'Details',
+  copyHex:'Copy color code',unknown:'unknown',tapCopy:'Tap a part name to copy it. Tap the small text to copy its prefab name.',front:'Front',rear:'Rear',rimOrder:'order is a guess',copyCat:'Copy category',noPaintNote:'The replay has no paint color, so the 3D model stays gray.',copied:'Copied',layer:'layers',over:'over the limit',copyAll:'Copy all',tabImg:'Images',tabDetail:'Details',
   imgs:'Livery images',embedded:'embedded in the replay',hold:'long-press to save',owner:'Owner',ctitle:'Car title',model:'Model',approx:'approx.',
   copyParts:'Copy parts list',okCopy:'Copied, all content',failCopy:'Failed, copy manually',saved:'Saved: ',failSave:'Save failed, use Copy',
   pickCar:'Choose a car',search:'Search model, owner, number…',all:'All',noInfo:'No info',noInfoCar:'No car info',
@@ -341,6 +351,18 @@ function hexBtn(rgb,small){
   return b;
 }
 function lbl(c){var m=/^Mobil (\d+)$/.exec(c.label);return m?T('carN',{n:m[1]}):c.label}
+function paintKnown(c){return !!(c.info&&c.info.paint&&c.info.paint.rgb)}
+var _tt;function toast(m){var t=$('toast');t.textContent=m;t.className='on';clearTimeout(_tt);_tt=setTimeout(function(){t.className=''},1600)}
+function copyText(t){clip(t,function(){toast(T('copied')+': '+(t.length>40?t.slice(0,38)+'…':t))},function(){toast(T('failCopy'))})}
+/* velg: kalau jenisnya beda, tampilkan depan/belakang (urutan 1-2 = depan, 3-4 = belakang, perkiraan) */
+function rimGroups(i){var r=(i&&i.rimNames)||[];if(!r.length)return null;
+  var u={};r.forEach(function(x){u[x]=(u[x]||0)+1});var k=Object.keys(u);
+  if(k.length===1)return{same:true,text:k[0],list:r};
+  if(r.length===4)return{same:false,front:r[0]===r[1]?r[0]:r[0]+' / '+r[1],rear:r[2]===r[3]?r[2]:r[2]+' / '+r[3],list:r};
+  return{same:false,text:k.map(function(x){return x+' ×'+u[x]}).join(' + '),front:null,list:r}}
+function rimText(i){var g=rimGroups(i);if(!g)return '-';if(g.same)return g.text;if(g.front)return T('front')+': '+g.front+' · '+T('rear')+': '+g.rear;return g.text}
+function rimLabel(i){var g=rimGroups(i);return g&&g.same?T('rims'):T('rims').replace(' ×4','')}
+function rimSpec(i){var g=rimGroups(i);if(!g)return '-';if(g.same)return g.text;return g.front?g.front.split(' / ')[0]+' + '+g.rear.split(' / ')[0]:g.text}
 function rgbArr(c){return (c.info&&c.info.paint&&c.info.paint.rgb)||[200,200,200]}
 function rgbOf(c){return 'rgb('+rgbArr(c).join(',')+')'}
 function typeOf(c){return (c.info&&(c.info.modelName||c.info.model))||T('noInfo')}
@@ -353,21 +375,34 @@ function infoView(i){
   row(T('owner'),esc(i.player||''));row(T('ctitle'),esc(i.title||''));
   row(T('model'),esc(i.modelName||i.model||'')+(i.model&&i.modelName!==i.model?' <span class="tag">('+esc(i.model)+')</span>':''));
   if(i.engine)row(T('engine'),esc(i.engine.name)+(i.engine.kit!==null?' · kit '+esc(i.engine.kit):''));
-  if(i.rimNames&&i.rimNames.length){var u={};i.rimNames.forEach(function(x){u[x]=(u[x]||0)+1});row(T('rims').replace(' ×4',''),Object.keys(u).map(function(k){return esc(k)+' ×'+u[k]}).join(', '))}
+  var rg=rimGroups(i);
+  if(rg){if(rg.same)row(T('rims').replace(' ×4',''),esc(rg.text)+' ×4');
+    else if(rg.front)row(T('rims').replace(' ×4',''),esc(T('front'))+': '+esc(rg.front)+' ×2<br>'+esc(T('rear'))+': '+esc(rg.rear)+' ×2 <span class="tag">('+esc(T('rimOrder'))+')</span>');
+    else row(T('rims').replace(' ×4',''),esc(rg.text))}
   if(i.paint){var pc=document.createElement('div');pc.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:8px';
     if(i.paint.rgb){pc.appendChild(hexBtn(i.paint.rgb,true));var ap=document.createElement('span');ap.className='tag';ap.textContent='('+T('approx')+')';pc.appendChild(ap)}
     var mt=document.createElement('span');mt.textContent=i.paint.mat.replace(/^CarPaint/,'')||'Default';pc.appendChild(mt);row(T('paint'),pc)}
+  else row(T('paint'),esc(T('unknown')));
   w.appendChild(t);
+  var hn=document.createElement('div');hn.className='hint2';hn.textContent=T('tapCopy');w.appendChild(hn);
   var order=['Body & eksterior','Interior','Baut roda','Suspensi','Rem','Lainnya'],g={},plain=[];
   i.parts.forEach(function(p){(g[p.cat]=g[p.cat]||[]).push(p)});
   order.concat(Object.keys(g).filter(function(k){return order.indexOf(k)<0})).forEach(function(k){
-    if(!g[k])return;var kn=L[lang].cat[k]||k,h=document.createElement('div');h.className='cat';h.textContent=kn;w.appendChild(h);plain.push('['+kn+']');
-    g[k].forEach(function(p){var e=document.createElement('div');e.className='part';e.innerHTML=esc(p.name)+'<small>'+esc(p.raw)+'</small>';w.appendChild(e);plain.push('- '+p.name+'  ('+p.raw+')')});
+    if(!g[k])return;var kn=L[lang].cat[k]||k,h=document.createElement('div');h.className='cat';
+    var ht=document.createElement('span');ht.textContent=kn;h.appendChild(ht);
+    var cb=document.createElement('button');cb.textContent=T('copyCat');
+    (function(list){cb.onclick=function(){copyText(list.map(function(p){return p.name}).join('\n'))}})(g[k]);h.appendChild(cb);w.appendChild(h);plain.push('['+kn+']');
+    g[k].forEach(function(p){var e=document.createElement('div');e.className='part';
+      var pn=document.createElement('div');pn.className='pn';pn.innerHTML='<span>'+esc(p.name)+'</span>'+IC.copy;
+      (function(x){pn.onclick=function(){copyText(x)}})(p.name);
+      var pr=document.createElement('small');pr.className='pr';pr.textContent=p.raw;
+      (function(x){pr.onclick=function(){copyText(x)}})(p.raw);
+      e.appendChild(pn);e.appendChild(pr);w.appendChild(e);plain.push('- '+p.name+'  ('+p.raw+')')});
   });
   var st=document.createElement('span');st.className='st2';
   var ta=document.createElement('textarea');ta.style.display='none';
-  var txt=[T('model')+': '+(i.modelName||i.model),T('engine')+': '+(i.engine?i.engine.name+(i.engine.kit!==null?' kit '+i.engine.kit:''):'-'),T('rims').replace(' ×4','')+': '+(i.rimNames||[]).join(', ')]
-    .concat(i.paint&&i.paint.rgb?[T('paint')+': '+hex(i.paint.rgb)]:[]).concat(plain).join('\n');
+  var txt=[T('model')+': '+(i.modelName||i.model),T('engine')+': '+(i.engine?i.engine.name+(i.engine.kit!==null?' kit '+i.engine.kit:''):'-'),T('rims').replace(' ×4','')+': '+rimText(i)]
+    .concat([T('paint')+': '+(i.paint&&i.paint.rgb?hex(i.paint.rgb):T('unknown'))]).concat(plain).join('\n');
   ta.value=txt;w.appendChild(ta);
   var r=document.createElement('div');r.className='acts';
   var b=document.createElement('button');b.className='btn';b.innerHTML=IC.copy+esc(T('copyParts'));b.onclick=function(){copy(txt,ta,st)};
@@ -380,9 +415,9 @@ function stage(c){
   var i=c.info,rgb=rgbArr(c),model=(i&&i.model)||c.label,box=document.createElement('div');box.className='card stage';
   box.innerHTML='<div class="vt"><button data-v="3d">'+T('v3d')+'</button><button data-v="photo">'+esc(T('vPhoto'))+'</button></div><div class="mk">'+esc(model)+'</div><div class="sv"></div>'
    +'<div class="cap"><span class="nmx">'+esc((i&&i.modelName)||lbl(c))+'</span></div>'
-   +'<div class="specs"><div class="spec"><small>'+T('engine')+'</small><b>'+esc(i&&i.engine?i.engine.name:'-')+'</b></div><div class="spec"><small>'+T('rims')+'</small><b>'+esc(i&&i.rimNames&&i.rimNames[0]||'-')+'</b></div><div class="spec"><small>'+T('paint')+'</small><b>'+esc(i&&i.paint?(i.paint.mat.replace(/^CarPaint/,'')||'Default'):'-')+'</b></div></div>'
-   +'<div class="note">'+esc(T('note'))+'</div>';
-  box.querySelector('.cap').appendChild(hexBtn(rgb));
+   +'<div class="specs"><div class="spec"><small>'+T('engine')+'</small><b>'+esc(i&&i.engine?i.engine.name:'-')+'</b></div><div class="spec"><small>'+esc(rimLabel(i))+'</small><b>'+esc(rimSpec(i))+'</b></div><div class="spec"><small>'+T('paint')+'</small><b>'+esc(i&&i.paint?(i.paint.mat.replace(/^CarPaint/,'')||'Default'):T('unknown'))+'</b></div></div>'
+   +'<div class="note">'+esc(T('note'))+(paintKnown(c)?'':' '+esc(T('noPaintNote')))+'</div>';
+  if(paintKnown(c))box.querySelector('.cap').appendChild(hexBtn(rgb));
   box.querySelectorAll('.vt button').forEach(function(b){b.className=b.getAttribute('data-v')===curView?'on':'';b.onclick=function(){if(curView===b.getAttribute('data-v'))return;curView=b.getAttribute('data-v');render()}});
   var sv=box.querySelector('.sv');
   if(curView==='3d'){

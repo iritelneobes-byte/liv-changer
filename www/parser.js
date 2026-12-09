@@ -58,7 +58,7 @@
 
   /* ---------- Info mobil: part, velg, mesin (bahasa Indonesia) ---------- */
   var MODELS = {
-    'S15': 'Nissan Silvia S15', 'S14KOUKI': 'Nissan Silvia S14 Kouki',
+    'S15': 'Nissan Silvia S15', 'S14KOUKI': 'Nissan Silvia S14 Kouki', 'GT86': 'Toyota GT86', 'MIATA': 'Mazda MX-5 Miata',
     'JZX100CHASER': 'Toyota Chaser JZX100'
   };
   var TOK = {
@@ -80,7 +80,10 @@
     var toks = name.split('_'), acc = '', i = 0, D = dir.toUpperCase().replace(/[^A-Z0-9]/g, '');
     while (i < toks.length) {
       var t = (acc + toks[i]).toUpperCase();
-      if (D.indexOf(t) === 0 && t.length <= D.length) { acc += toks[i]; i++; } else break;
+      if (D.indexOf(t) === 0 && t.length <= D.length) { acc += toks[i]; i++; }
+      else if (i === 0 && D.length >= 2 && t.indexOf(D) === 0) { i++; break; } /* mis. KPGC10 untuk folder KPGC */
+      else if (i === 0 && t.length >= 2 && D.length > t.length && D.slice(-t.length) === t) { i++; break; } /* mis. 86 untuk folder GT86 */
+      else break;
     }
     return toks.slice(i);
   }
@@ -89,7 +92,8 @@
     MERGE.forEach(function (m) { str = str.split(m[0]).join(m[1]); });
     var t = str.split('_').filter(Boolean), extra = [], words = [];
     t.forEach(function (x) {
-      if (x === 'KOUKI' || x === 'ZENKI') extra.push('model ' + cap(x.toLowerCase()));
+      if (/^KIT\d+$/.test(x)) extra.push('kit ' + x.slice(3));
+      else if (x === 'KOUKI' || x === 'ZENKI') extra.push('model ' + cap(x.toLowerCase()));
       else if (/^\d+$/.test(x)) extra.push('varian ' + x);
       else if (Object.prototype.hasOwnProperty.call(TOK, x)) { if (TOK[x]) words.push(TOK[x]); }
       else if (/^[A-Z]*\d+[A-Z\d]*$/.test(x)) extra.push('kode ' + x);
@@ -111,6 +115,17 @@
     return { s: s, next: i + 1 + n };
   }
 
+  /* string dengan panjang di depan, boleh UTF-8 (nama pemain bisa huruf Jepang, emoji, dll) */
+  function lpAny(u8, i) {
+    var n = u8[i]; if (!n || n > 80 || i + 1 + n > u8.length) return null;
+    var sub = u8.subarray(i + 1, i + 1 + n), s;
+    try {
+      s = (typeof TextDecoder !== 'undefined') ? new TextDecoder('utf-8', { fatal: true }).decode(sub) : String.fromCharCode.apply(null, sub);
+    } catch (e) { return null; }
+    if (/[\u0000-\u001f\u007f]/.test(s)) return null;
+    return { s: s, next: i + 1 + n };
+  }
+
   function enginesSections(str) {
     var re = /_Engines\/([A-Za-z0-9_]+)\.prefab/g, m, secs = [], cur = null;
     while ((m = re.exec(str))) {
@@ -124,14 +139,31 @@
   function carInfo(u8, str, from, secStart, secEnd, sec) {
     var info = { player: '', title: '', model: '', parts: [], rims: [], paint: null, engine: null };
     var hdrEnd = from, found = false;
-    for (var i = from; i < secStart && i < from + 400 && !found; i++) {
-      var a = lp(u8, i); if (!a || a.s.trim().length < 2 || !/^[ -~]+$/.test(a.s)) continue;
-      for (var j = a.next; j <= a.next + 16 && !found; j++) {
-        var b = lp(u8, j); if (!b || !/^[ -~]+$/.test(b.s)) continue;
-        for (var k = b.next; k <= b.next + 16; k++) {
-          var c = lp(u8, k);
-          if (c && /^[A-Za-z0-9_]{2,}$/.test(c.s) && /^[ -~]*\//.test(str.slice(c.next + 1, c.next + 80).replace(/^[^A-Za-z_]*/, ''))) {
-            info.player = a.s.trim(); info.title = b.s.trim(); info.model = c.s; hdrEnd = c.next; found = true; break;
+    /* penanda tetap setelah nama pemain: 00 01 ff ?? 19 00, lalu judul mobil dan kode model */
+    var reSig = /\x00\x01\xff[\s\S]\x19\x00/g, ms;
+    reSig.lastIndex = from;
+    while (!found && (ms = reSig.exec(str)) && ms.index < secStart) {
+      var sp = ms.index, name = null;
+      for (var n = 1; n <= 80 && sp - 1 - n >= from; n++) {
+        if (u8[sp - 1 - n] !== n) continue;
+        var nm = lpAny(u8, sp - 1 - n);
+        if (nm && nm.next === sp) { name = nm; break; }
+      }
+      var ttl = lpAny(u8, sp + 6), mdl = ttl && lpAny(u8, ttl.next);
+      if (name && ttl && mdl && /^[A-Za-z0-9_]{2,}$/.test(mdl.s)) {
+        info.player = name.s.trim(); info.title = ttl.s.trim(); info.model = mdl.s; hdrEnd = mdl.next; found = true;
+      }
+    }
+    if (!found) { /* cadangan untuk susunan lain, tapi nama part tidak boleh dianggap nama pemain */
+      for (var i = from; i < secStart && i < from + 400 && !found; i++) {
+        var a = lp(u8, i); if (!a || a.s.trim().length < 2 || /[\/\.]/.test(a.s)) continue;
+        for (var j = a.next; j <= a.next + 16 && !found; j++) {
+          var b = lp(u8, j); if (!b || /[\/\.]/.test(b.s)) continue;
+          for (var k = b.next; k <= b.next + 16; k++) {
+            var c = lp(u8, k);
+            if (c && /^[A-Za-z0-9_]{2,}$/.test(c.s) && /^[ -~]*\//.test(str.slice(c.next + 1, c.next + 80).replace(/^[^A-Za-z_]*/, ''))) {
+              info.player = a.s.trim(); info.title = b.s.trim(); info.model = c.s; hdrEnd = c.next; found = true; break;
+            }
           }
         }
       }
@@ -171,7 +203,7 @@
     /* mesin + kit */
     if (sec) {
       var base = sec.items[0], kit = null;
-      sec.items.slice(1).forEach(function (x) { var k = /_KIT(\d+)$/i.exec(x); if (k) kit = k[1]; });
+      sec.items.forEach(function (x) { var k = /_KIT(\d+)$/i.exec(x); if (k) kit = k[1]; });
       info.engine = { name: base.replace(/_KIT\d+$/i, ''), kit: kit };
     }
     info.rimNames = info.rims.map(pretty);
@@ -272,10 +304,19 @@
 
   /* header replay: jumlah frame + durasi (durasi perkiraan) */
   function replayInfo(buf) {
-    if (buf.byteLength < 24) return null;
-    var dv = new DataView(buf), frames = dv.getUint32(12, true), t = dv.getFloat32(20, true);
-    if (!(frames > 0 && frames < 1e7 && t > 0 && t < 36000)) return null;
-    return { frames: frames, seconds: t };
+    if (buf.byteLength < 70) return null;
+    var dv = new DataView(buf), u8 = new Uint8Array(buf), best = null;
+    [0, 37].forEach(function (sh) {
+      if (best || 24 + sh + 4 > buf.byteLength) return;
+      var frames = dv.getUint32(12 + sh, true), t = dv.getFloat32(20 + sh, true);
+      if (frames > 0 && frames < 1e7 && t > 0 && t < 36000 && t / frames > 0.005 && t / frames < 0.3) best = { frames: frames, seconds: t, shift: sh };
+    });
+    if (!best) return null;
+    if (best.shift === 37 && u8[8] === 0x24) {
+      var id = ''; for (var i = 9; i < 45; i++) id += String.fromCharCode(u8[i]);
+      if (/^[0-9a-f\-]{36}$/i.test(id)) best.id = id;
+    }
+    return best;
   }
 
   var api = { replayInfo: replayInfo, extract: extract, format: format, findRoots: findRoots };
