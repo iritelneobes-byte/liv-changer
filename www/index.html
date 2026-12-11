@@ -164,6 +164,10 @@ select{background:transparent;color:var(--fg);border:0;font:inherit}select optio
 .ty em{font-style:normal;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
 .ty em small{font-size:12px;color:var(--mut);font-weight:500;margin-right:1px}
 .lh{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 10px}.lh b{font-size:15px;font-weight:600}
+.pm{margin-top:44px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mut);font-size:13px;text-align:center;padding:0 14px}
+.pm canvas{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+.pm small{font-size:11.5px;color:var(--dim)}
+.spin{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);border-top-color:#fff;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* panggung mobil: 3D / foto */
@@ -233,6 +237,7 @@ select{background:transparent;color:var(--fg);border:0;font:inherit}select optio
 
 <script src="parser.js"></script>
 <script src="car3d.js"></script>
+<script src="livery2d.js"></script>
 <script>
 /* ---------- bahasa / language ---------- */
 var L={
@@ -241,7 +246,7 @@ var L={
   cars:'mobil',frames:'frame',carOf:'Mobil {a} dari {b}',carN:'Mobil {n}',
   noBlock:'Blok livery tidak ketemu di file ini. Mungkin livery-nya disimpan di server (bukan di dalam replay).',noData:'Tidak ada data yang bisa ditampilkan untuk mobil ini.',
   notIn:'Livery mobil ini tidak ada di dalam replay (kemungkinan disimpan di server), jadi tidak bisa diekstrak.',
-  engine:'Mesin',rims:'Velg ×4',paint:'Cat',v3d:'3D',vPhoto:'Foto asli',drag:'Geser untuk putar mobil',
+  engine:'Mesin',rims:'Velg ×4',paint:'Cat',v3d:'3D',vPhoto:'Foto asli',vPaint:'Peta cat',drawing:'Menggambar livery…',noBody:'Livery body tidak ada di replay ini (kemungkinan disimpan di server).',noUV:'Peta cat untuk model ini belum tersedia.',paintNote:'Perkiraan: warna dan sebagian detail bisa sedikit berbeda dari tampilan di game.',paintFail:'Gagal menggambar livery.',drag:'Geser untuk putar mobil',
   note:'Model 3D umum, bukan bentuk persis mobilnya. Warna cat perkiraan.',noPhoto:'Belum ada foto',photoHow:'Taruh foto di',photoSub:'Foto mobil standar (tanpa livery)',
   copyHex:'Salin kode warna',unknown:'tidak diketahui',tapCopy:'Ketuk nama part untuk menyalin. Ketuk tulisan kecil untuk menyalin nama prefab-nya.',front:'Depan',rear:'Belakang',rimOrder:'urutan perkiraan',copyCat:'Salin kategori',noPaintNote:'Warna cat tidak ada di replay, jadi model 3D dibiarkan abu-abu.',copied:'Tersalin',layer:'layer',over:'melebihi batas',copyAll:'Salin semua',tabImg:'Gambar',tabDetail:'Detail',
   imgs:'Gambar livery',embedded:'tertanam di replay',hold:'tahan lama buat simpan',owner:'Pemilik',ctitle:'Judul mobil',model:'Model',approx:'perkiraan',
@@ -255,7 +260,7 @@ var L={
   cars:'cars',frames:'frames',carOf:'Car {a} of {b}',carN:'Car {n}',
   noBlock:'No livery block found in this file. The livery may be stored on the server, not inside the replay.',noData:'No data to show for this car.',
   notIn:'This car’s livery isn’t inside the replay (it’s probably stored on the server), so it can’t be extracted.',
-  engine:'Engine',rims:'Wheels ×4',paint:'Paint',v3d:'3D',vPhoto:'Real photo',drag:'Drag to rotate the car',
+  engine:'Engine',rims:'Wheels ×4',paint:'Paint',v3d:'3D',vPhoto:'Real photo',vPaint:'Paint map',drawing:'Drawing livery…',noBody:'This replay has no body livery (it is probably stored on the server).',noUV:'No paint map for this model yet.',paintNote:'Approximate: colors and some details may differ slightly from the game.',paintFail:'Could not draw the livery.',drag:'Drag to rotate the car',
   note:'Generic 3D model, not the car’s exact shape. Paint color is approximate.',noPhoto:'No photo yet',photoHow:'Add a photo at',photoSub:'Stock car photo (no livery)',
   copyHex:'Copy color code',unknown:'unknown',tapCopy:'Tap a part name to copy it. Tap the small text to copy its prefab name.',front:'Front',rear:'Rear',rimOrder:'order is a guess',copyCat:'Copy category',noPaintNote:'The replay has no paint color, so the 3D model stays gray.',copied:'Copied',layer:'layers',over:'over the limit',copyAll:'Copy all',tabImg:'Images',tabDetail:'Details',
   imgs:'Livery images',embedded:'embedded in the replay',hold:'long-press to save',owner:'Owner',ctitle:'Car title',model:'Model',approx:'approx.',
@@ -276,7 +281,7 @@ function applyLang(){
 }
 
 /* ---------- state & util ---------- */
-var mainView='car',lType='',buf=null,cars=[],curCar=0,curTab=null,curView='3d',inf=null,view=null,camera=null;
+var paintCache={},mainView='car',lType='',buf=null,cars=[],curCar=0,curTab=null,curView='3d',inf=null,view=null,camera=null;
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function mmss(t){var m=Math.floor(t/60),s=Math.round(t%60);if(s===60){m++;s=0}return m+':'+(s<10?'0':'')+s}
@@ -413,7 +418,7 @@ function infoView(i){
 /* panggung mobil: 3D + foto asli */
 function stage(c){
   var i=c.info,rgb=rgbArr(c),model=(i&&i.model)||c.label,box=document.createElement('div');box.className='card stage';
-  box.innerHTML='<div class="vt"><button data-v="3d">'+T('v3d')+'</button><button data-v="photo">'+esc(T('vPhoto'))+'</button></div><div class="mk">'+esc(model)+'</div><div class="sv"></div>'
+  box.innerHTML='<div class="vt"><button data-v="3d">'+T('v3d')+'</button><button data-v="paint">'+esc(T('vPaint'))+'</button><button data-v="photo">'+esc(T('vPhoto'))+'</button></div><div class="mk">'+esc(model)+'</div><div class="sv"></div>'
    +'<div class="cap"><span class="nmx">'+esc((i&&i.modelName)||lbl(c))+'</span></div>'
    +'<div class="specs"><div class="spec"><small>'+T('engine')+'</small><b>'+esc(i&&i.engine?i.engine.name:'-')+'</b></div><div class="spec"><small>'+esc(rimLabel(i))+'</small><b>'+esc(rimSpec(i))+'</b></div><div class="spec"><small>'+T('paint')+'</small><b>'+esc(i&&i.paint?(i.paint.mat.replace(/^CarPaint/,'')||'Default'):T('unknown'))+'</b></div></div>'
    +'<div class="note">'+esc(T('note'))+(paintKnown(c)?'':' '+esc(T('noPaintNote')))+'</div>';
@@ -423,6 +428,22 @@ function stage(c){
   if(curView==='3d'){
     sv.innerHTML='<canvas aria-label="3D"></canvas><div class="hint">'+IC.rot+'<span>'+esc(T('drag'))+'</span></div>';
     setTimeout(function(){var cv=sv.querySelector('canvas');if(!cv.isConnected)return;view=new Car3D(cv,rgb,camera||{});},0);
+  }else if(curView==='paint'){
+    view=null;
+    var blk=c.blocks.filter(function(b){return b.role==='body'})[0];
+    if(!blk){sv.innerHTML='<div class="pm"><span>'+esc(T('noBody'))+'</span></div>'}
+    else if(!Livery2D.uvName(model)){sv.innerHTML='<div class="pm"><span>'+esc(T('noUV'))+'</span></div>'}
+    else{
+      var key=curCar+'|'+(buf?buf.byteLength:0),shown=function(cv){
+        if(!sv.isConnected)return;sv.innerHTML='<div class="pm"></div>';var pm=sv.firstChild;pm.style.minHeight='0';pm.appendChild(cv);
+        var n=document.createElement('small');n.textContent=T('paintNote');pm.appendChild(n)};
+      if(paintCache[key])shown(paintCache[key]);
+      else{
+        sv.innerHTML='<div class="pm"><div class="spin"></div><span>'+esc(T('drawing'))+'</span></div>';
+        var txt=FRLivery.format(buf,blk,{swapFlag:false,bracket:'own'}),my=curCar;
+        setTimeout(function(){Livery2D.render(txt,model).then(function(cv){paintCache[key]=cv;if(curView==='paint'&&curCar===my)shown(cv)}).catch(function(e){if(sv.isConnected)sv.innerHTML='<div class="pm"><span>'+esc(T(e==='nomodel'?'noUV':'paintFail'))+'</span></div>'})},30);
+      }
+    }
   }else{
     view=null;var file='cars/'+model.replace(/[^\w\-]/g,'_');
     sv.innerHTML='<div class="photo">'+IC.img+'<span>'+esc(T('noPhoto'))+'</span><code>www/'+esc(file)+'.jpg</code><span style="font-size:11.5px;color:var(--dim)">'+esc(T('photoSub'))+'</span></div>';
@@ -556,7 +577,7 @@ $('f').onchange=function(e){
   var f=e.target.files[0];if(!f)return;$('fn').textContent=f.name;
   var r=new FileReader();
   r.onload=function(){
-    buf=r.result;curCar=0;curTab=null;fType='';lType='';lq='';mainView='car';$('q').value='';
+    buf=r.result;paintCache={};curCar=0;curTab=null;fType='';lType='';lq='';mainView='car';$('q').value='';
     try{cars=FRLivery.extract(buf)}catch(x){cars=[]}
     inf=FRLivery.replayInfo(buf);fileMeta();render();
   };
