@@ -17,6 +17,11 @@ jobs:
           java-version: 17
       - run: npm install
       - run: npx cap add android
+      - name: Izin simpan file (.txt)
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <application android:requestLegacyExternalStorage="true"#' $M
+          grep -n "STORAGE\|Legacy" $M
       - run: npx cap sync android
       - name: Build debug APK
         run: ./gradlew assembleDebug --no-daemon
