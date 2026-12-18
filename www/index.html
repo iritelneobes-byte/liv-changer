@@ -215,8 +215,11 @@ select{background:transparent;color:var(--fg);border:0;font:inherit}select optio
   <label class="ghost" for="f" data-t="change"></label>
 </div>
 
+<div id="txtbar" style="display:none;margin:0 2px 12px"><button class="ghost" id="saveAll" style="width:100%;min-height:46px"></button><div class="tag" id="txtst" style="margin-top:6px;min-height:16px"></div></div>
+
 <details id="optbox" style="display:none;margin:-4px 2px 12px"><summary data-t="fmt"></summary>
-  <div class="opts"><label class="opt"><input type="checkbox" id="swapFlag"> <span data-t="swap"></span></label>
+  <div class="opts"><label class="opt"><input type="checkbox" id="autoTxt"> <span data-t="autoTxt"></span></label>
+  <label class="opt"><input type="checkbox" id="swapFlag"> <span data-t="swap"></span></label>
   <label class="opt"><span data-t="bracket"></span> <select id="bracket"><option value="own" data-t="own"></option><option value="same" data-t="same"></option></select></label></div>
   <div class="tag" data-t="fmtNote"></div>
 </details>
@@ -250,7 +253,7 @@ var L={
   note:'Model 3D umum, bukan bentuk persis mobilnya. Warna cat perkiraan.',noPhoto:'Belum ada foto',photoHow:'Taruh foto di',photoSub:'Foto mobil standar (tanpa livery)',
   copyHex:'Salin kode warna',unknown:'tidak diketahui',tapCopy:'Ketuk nama part untuk menyalin. Ketuk tulisan kecil untuk menyalin nama prefab-nya.',front:'Depan',rear:'Belakang',rimOrder:'urutan perkiraan',copyCat:'Salin kategori',noPaintNote:'Warna cat tidak ada di replay, jadi model 3D dibiarkan abu-abu.',copied:'Tersalin',layer:'layer',over:'melebihi batas',copyAll:'Salin semua',tabImg:'Gambar',tabDetail:'Detail',
   imgs:'Gambar livery',embedded:'tertanam di replay',hold:'tahan lama buat simpan',owner:'Pemilik',ctitle:'Judul mobil',model:'Model',approx:'perkiraan',
-  copyParts:'Salin daftar part',okCopy:'Tersalin, semua isi',failCopy:'Gagal, salin manual',saved:'Disimpan: ',failSave:'Gagal simpan, pakai Salin',
+  copyParts:'Salin daftar part',okCopy:'Tersalin, semua isi',failCopy:'Gagal, salin manual',saved:'Disimpan: ',failSave:'Gagal simpan, pakai Salin',saveAll:'Simpan semua jadi .txt',autoTxt:'Otomatis simpan .txt tiap buka replay (APK)',noTxt:'Tidak ada livery untuk disimpan.',
   pickCar:'Pilih mobil',search:'Cari model, pemilik, nomor…',all:'Semua',noInfo:'Tanpa info',noInfoCar:'Tanpa info mobil',
   empty:'Tidak ada mobil yang cocok',emptyQ:'dengan',tryOther:'Coba kata lain atau pilih “Semua”.',prev:'Mobil sebelumnya',next:'Mobil berikutnya',close:'Tutup',clear:'Hapus',
   tabCar:'Mobil',tabList:'Daftar',typesN:'{n} jenis',sumT:'Jenis mobil di replay ini',tapType:'Ketuk jenis untuk menyaring daftar',allCars:'Semua mobil',
@@ -264,7 +267,7 @@ var L={
   note:'Generic 3D model, not the car’s exact shape. Paint color is approximate.',noPhoto:'No photo yet',photoHow:'Add a photo at',photoSub:'Stock car photo (no livery)',
   copyHex:'Copy color code',unknown:'unknown',tapCopy:'Tap a part name to copy it. Tap the small text to copy its prefab name.',front:'Front',rear:'Rear',rimOrder:'order is a guess',copyCat:'Copy category',noPaintNote:'The replay has no paint color, so the 3D model stays gray.',copied:'Copied',layer:'layers',over:'over the limit',copyAll:'Copy all',tabImg:'Images',tabDetail:'Details',
   imgs:'Livery images',embedded:'embedded in the replay',hold:'long-press to save',owner:'Owner',ctitle:'Car title',model:'Model',approx:'approx.',
-  copyParts:'Copy parts list',okCopy:'Copied, all content',failCopy:'Failed, copy manually',saved:'Saved: ',failSave:'Save failed, use Copy',
+  copyParts:'Copy parts list',okCopy:'Copied, all content',failCopy:'Failed, copy manually',saved:'Saved: ',failSave:'Save failed, use Copy',saveAll:'Save all as .txt',autoTxt:'Auto-save .txt whenever a replay is opened (APK)',noTxt:'No livery to save.',
   pickCar:'Choose a car',search:'Search model, owner, number…',all:'All',noInfo:'No info',noInfoCar:'No car info',
   empty:'No cars match',emptyQ:'',tryOther:'Try another word or pick “All”.',prev:'Previous car',next:'Next car',close:'Close',clear:'Clear',
   tabCar:'Car',tabList:'List',typesN:'{n} types',sumT:'Car types in this replay',tapType:'Tap a type to filter the list',allCars:'All cars',
@@ -276,7 +279,7 @@ function applyLang(){
   document.documentElement.lang=lang;
   document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=T(e.getAttribute('data-t'))});
   document.querySelectorAll('.lang button').forEach(function(b){b.className=b.getAttribute('data-l')===lang?'on':'';b.setAttribute('aria-pressed',b.getAttribute('data-l')===lang)});
-  $('q').placeholder=T('search');$('xbtn').setAttribute('aria-label',T('close'));$('clr').setAttribute('aria-label',T('clear'));
+  $('saveAll').textContent=T('saveAll');$('q').placeholder=T('search');$('xbtn').setAttribute('aria-label',T('close'));$('clr').setAttribute('aria-label',T('clear'));
   if(buf)fileMeta();render();if(isOpen){drawChips();drawList()}
 }
 
@@ -343,9 +346,45 @@ function clip(t,ok,fail){
 }
 function copy(t,ta,st){clip(t,function(){say(st,T('okCopy'))},function(){ta.focus();ta.select();st.textContent=T('failCopy')})}
 function say(el,m){el.textContent=m;setTimeout(function(){el.textContent=''},2500)}
-function save(t,n,st){
-  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=n;document.body.appendChild(a);a.click();a.remove();say(st,T('saved')+n)}
-  catch(e){st.textContent=T('failSave')}
+/* simpan .txt: di APK ditulis ke Documents/FRLivery (cadangan: folder app), di web pakai download biasa */
+function nativeFS(){var C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Filesystem||null}
+function writeTxt(t,n,ok,fail){
+  var fs=nativeFS();
+  if(!fs){
+    try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=n;document.body.appendChild(a);a.click();a.remove();ok(n)}catch(e){fail(e)}
+    return;
+  }
+  function put(dir,path,label,next){fs.writeFile({path:path,data:t,directory:dir,encoding:'utf8',recursive:true}).then(function(){ok(label)},next)}
+  function go2(){
+    put('DOCUMENTS','FRLivery/'+n,'Documents/FRLivery/'+n,function(){
+      put('EXTERNAL','FRLivery/'+n,'Android/data/…/files/FRLivery/'+n,fail)});
+  }
+  try{fs.checkPermissions().then(function(p){
+    if(p&&p.publicStorage&&p.publicStorage!=='granted'&&fs.requestPermissions)fs.requestPermissions().then(go2,go2);else go2();
+  },go2)}catch(e){go2()}
+}
+function save(t,n,st){writeTxt(t,n,function(l){say(st,T('saved')+l)},function(){st.textContent=T('failSave')})}
+/* satu file .txt untuk satu replay: semua mobil, body & window */
+function replayName(){var n=($('fn').textContent||'replay').replace(/\.[^.]*$/,'').replace(/[^\w\-]+/g,'_');return (n||'replay')+'.txt'}
+function replayTxt(){
+  var opts={swapFlag:$('swapFlag').checked,bracket:$('bracket').value},out=[],has=false;
+  out.push('# FR Livery Extractor','# '+$('fn').textContent,'# '+cars.length+' '+T('cars'),'');
+  cars.forEach(function(c,i){
+    var inf2=c.info||{};
+    out.push('=== '+(i+1)+'/'+cars.length+' · '+lbl(c)+(inf2.player?' · '+inf2.player:'')+(inf2.title?' · '+inf2.title:'')+' ===','');
+    if(!c.blocks.length)out.push('('+T('notIn')+')','');
+    c.blocks.forEach(function(b){
+      has=true;
+      out.push('--- '+(b.role==='body'?'Body':b.role==='window'?'Window':'Extra')+' ('+(b.layers-1)+' '+T('layer')+') ---');
+      out.push(FRLivery.format(buf,b,opts).replace(/\n$/,''),'');
+    });
+  });
+  return has?out.join('\n'):null;
+}
+function saveReplayTxt(manual){
+  var st=$('txtst'),t=cars.length?replayTxt():null;
+  if(!t){if(manual)st.textContent=T('noTxt');return}
+  writeTxt(t,replayName(),function(l){st.textContent=T('saved')+l;if(!manual)toast(T('saved')+replayName())},function(){st.textContent=T('failSave')});
 }
 /* tombol kode warna yang bisa disalin */
 function hexBtn(rgb,small){
@@ -459,7 +498,7 @@ function fileMeta(){$('fm').textContent=cars.length+' '+T('cars')+(inf?' · ±'+
 function render(){
   if(view){camera=view.get();view=null}
   var o=$('out');o.innerHTML='';
-  $('start').style.display=buf?'none':'';$('filebar').style.display=buf?'':'none';$('optbox').style.display=buf?'':'none';
+  $('start').style.display=buf?'none':'';$('filebar').style.display=buf?'':'none';$('optbox').style.display=buf?'':'none';$('txtbar').style.display=buf&&cars.length?'':'none';
   if(!buf)return;
   if(!cars.length){o.innerHTML='<div class="card pane warn">'+esc(T('noBlock'))+'</div>';return;}
   if(curCar>=cars.length)curCar=0;
@@ -580,10 +619,14 @@ $('f').onchange=function(e){
     buf=r.result;paintCache={};curCar=0;curTab=null;fType='';lType='';lq='';mainView='car';$('q').value='';
     try{cars=FRLivery.extract(buf)}catch(x){cars=[]}
     inf=FRLivery.replayInfo(buf);fileMeta();render();
+    if(nativeFS()&&$('autoTxt').checked)saveReplayTxt(false);
   };
   r.readAsArrayBuffer(f);
 };
 $('swapFlag').onchange=render;$('bracket').onchange=render;
+$('saveAll').onclick=function(){saveReplayTxt(true)};
+try{$('autoTxt').checked=localStorage.getItem('frl-auto')!=='0'}catch(e){$('autoTxt').checked=true}
+$('autoTxt').onchange=function(){try{localStorage.setItem('frl-auto',this.checked?'1':'0')}catch(e){}};
 applyLang();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
