@@ -378,7 +378,7 @@ function writeTxt(t,n,ok,fail){
 }
 function save(t,n,st){writeTxt(t,n,function(l){say(st,T('saved')+l)},function(e){st.textContent=T('failSave')+(e&&e.message?' ('+e.message+')':'')})}
 /* satu file .txt untuk satu replay: semua mobil, body & window */
-function replayName(){var n=($('fn').textContent||'replay').replace(/\.[^.]*$/,'').replace(/[^\w\-]+/g,'_');return (n||'replay')+'.txt'}
+function replayName(){var d=new Date(),z=function(x){return (x<10?'0':'')+x};return 'livery_'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+'.txt'}
 function replayTxt(){
   /* .txt export: always English, one section per car, blank gap between cars */
   var opts={swapFlag:$('swapFlag').checked,bracket:$('bracket').value},out=[],has=false;
@@ -388,7 +388,6 @@ function replayTxt(){
   function kv(k,v){if(v===null||v===undefined||v==='')return;out.push('   '+(k+'          ').slice(0,10)+': '+v)}
   var fname=($('fn').textContent||'replay');
   out.push(HR,'   FR LEGENDS · LIVERY EXTRACTOR',HR);
-  out.push('   Replay    : '+fname);
   out.push('   Cars      : '+cars.length);
   if(inf){out.push('   Duration  : ~'+mmss(inf.seconds));out.push('   Frames    : '+inf.frames)}
   out.push(HR,'','');
