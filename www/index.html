@@ -347,7 +347,15 @@ function clip(t,ok,fail){
 function copy(t,ta,st){clip(t,function(){say(st,T('okCopy'))},function(){ta.focus();ta.select();st.textContent=T('failCopy')})}
 function say(el,m){el.textContent=m;setTimeout(function(){el.textContent=''},2500)}
 /* simpan .txt: di APK ditulis ke Documents/FRLivery (cadangan: folder app), di web pakai download biasa */
-function nativeFS(){var C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Filesystem||null}
+var _fs;
+function nativeFS(){
+  /* tanpa bundler, C.Plugins.Filesystem tidak pernah terdaftar -> harus registerPlugin sendiri */
+  var C=window.Capacitor;
+  if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;
+  if(_fs)return _fs;
+  try{_fs=(C.Plugins&&C.Plugins.Filesystem)||(C.registerPlugin&&C.registerPlugin('Filesystem'))||null}catch(e){_fs=null}
+  return _fs;
+}
 function writeTxt(t,n,ok,fail){
   var fs=nativeFS();
   if(!fs){
@@ -357,13 +365,18 @@ function writeTxt(t,n,ok,fail){
   function put(dir,path,label,next){fs.writeFile({path:path,data:t,directory:dir,encoding:'utf8',recursive:true}).then(function(){ok(label)},next)}
   function go2(){
     put('DOCUMENTS','FRLivery/'+n,'Documents/FRLivery/'+n,function(){
-      put('EXTERNAL','FRLivery/'+n,'Android/data/…/files/FRLivery/'+n,fail)});
+      put('EXTERNAL','FRLivery/'+n,'Android/data/…/files/FRLivery/'+n,function(e1){
+        /* cadangan terakhir: tulis ke cache lalu buka menu Bagikan/Simpan */
+        var sh=null;try{sh=window.Capacitor.registerPlugin('Share')}catch(x){}
+        if(!sh)return fail(e1);
+        fs.writeFile({path:n,data:t,directory:'CACHE',encoding:'utf8'}).then(function(r){
+          return sh.share({title:n,url:r.uri,dialogTitle:n})}).then(function(){ok('Share: '+n)},function(e2){fail(e2||e1)})})});
   }
   try{fs.checkPermissions().then(function(p){
     if(p&&p.publicStorage&&p.publicStorage!=='granted'&&fs.requestPermissions)fs.requestPermissions().then(go2,go2);else go2();
   },go2)}catch(e){go2()}
 }
-function save(t,n,st){writeTxt(t,n,function(l){say(st,T('saved')+l)},function(){st.textContent=T('failSave')})}
+function save(t,n,st){writeTxt(t,n,function(l){say(st,T('saved')+l)},function(e){st.textContent=T('failSave')+(e&&e.message?' ('+e.message+')':'')})}
 /* satu file .txt untuk satu replay: semua mobil, body & window */
 function replayName(){var n=($('fn').textContent||'replay').replace(/\.[^.]*$/,'').replace(/[^\w\-]+/g,'_');return (n||'replay')+'.txt'}
 function replayTxt(){
@@ -428,9 +441,11 @@ function replayTxt(){
   return has?out.join('\n'):null;
 }
 function saveReplayTxt(manual){
-  var st=$('txtst'),t=cars.length?replayTxt():null;
+  var st=$('txtst'),t=null;
+  if(manual)st.textContent='…';
+  try{t=cars.length?replayTxt():null}catch(e){st.textContent=T('failSave')+' ('+(e&&e.message||e)+')';return}
   if(!t){if(manual)st.textContent=T('noTxt');return}
-  writeTxt(t,replayName(),function(l){st.textContent=T('saved')+l;if(!manual)toast(T('saved')+replayName())},function(){st.textContent=T('failSave')});
+  writeTxt(t,replayName(),function(l){st.textContent=T('saved')+l;if(!manual)toast(T('saved')+replayName())},function(e){st.textContent=T('failSave')+(e&&e.message?' ('+e.message+')':'')});
 }
 /* tombol kode warna yang bisa disalin */
 function hexBtn(rgb,small){
