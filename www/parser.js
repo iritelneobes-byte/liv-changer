@@ -72,6 +72,17 @@
     FL: 'depan kiri', FR: 'depan kanan', RL: 'belakang kiri', RR: 'belakang kanan',
     L: 'kiri', R: 'kanan', LEFT: 'kiri', RIGHT: 'kanan', KIT: 'kit'
   };
+  var TOK_EN = {
+    BODY: '', FRAME: '', STOCK: 'stock', FRONT: 'front', REAR: 'rear', BUMPER: 'bumper',
+    HOOD: 'hood', FENDER: 'fender', ROOF: 'roof', DOOR: 'door', MIRROR: 'mirror',
+    EXHAUST: 'exhaust', HEADLIGHT: 'headlight', TAILLIGHT: 'taillight', LIGHT: 'light',
+    FRONTFACE: 'front face', FACE: 'face', STEERWHEEL: 'steering wheel', SPEEDO: 'speedometer',
+    SHIFTER: 'shifter', HANDBRAKE: 'handbrake', SEAT: 'seat', SPOILER: 'spoiler', WING: 'wing',
+    SIDESKIRT: 'side skirt', TRUNK: 'trunk', DIFFUSER: 'diffuser', LIP: 'lip', WLIP: 'with lip', SKIRT: 'side skirt', STEERING: 'steering', GRILLE: 'grille',
+    LUGS: 'wheel lugs', DAMPER: 'damper', BRAKE: 'brake', WHEEL: 'wheel', MARKII: '',
+    FL: 'front left', FR: 'front right', RL: 'rear left', RR: 'rear right',
+    L: 'left', R: 'right', LEFT: 'left', RIGHT: 'right', KIT: 'kit'
+  };
   var MERGE = [['HEAD_LIGHT','HEADLIGHT'],['TAIL_LIGHT','TAILLIGHT'],['STEER_WHEEL','STEERWHEEL'],
     ['SIDE_SKIRT','SIDESKIRT'],['STEERING_WHEEL','STEERWHEEL'],['WHEEL_BRAKE','BRAKE'],['W_LIP','WLIP'],['FRONT_FACE','FRONTFACE'],['MARK_II','MARKII'],['SIDE_SKIRTS','SIDESKIRT']];
   function cap(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
@@ -87,20 +98,22 @@
     }
     return toks.slice(i);
   }
-  function idn(tokens) {
+  function idn(tokens, en) {
+    var map = en ? TOK_EN : TOK;
     var str = tokens.join('_').toUpperCase();
     MERGE.forEach(function (m) { str = str.split(m[0]).join(m[1]); });
     var t = str.split('_').filter(Boolean), extra = [], words = [];
     t.forEach(function (x) {
       if (/^KIT\d+$/.test(x)) extra.push('kit ' + x.slice(3));
-      else if (x === 'KOUKI' || x === 'ZENKI') extra.push('model ' + cap(x.toLowerCase()));
-      else if (/^\d+$/.test(x)) extra.push('varian ' + x);
-      else if (Object.prototype.hasOwnProperty.call(TOK, x)) { if (TOK[x]) words.push(TOK[x]); }
-      else if (/^[A-Z]*\d+[A-Z\d]*$/.test(x)) extra.push('kode ' + x);
+      else if (x === 'KOUKI' || x === 'ZENKI') extra.push((en ? 'model ' : 'model ') + cap(x.toLowerCase()));
+      else if (/^\d+$/.test(x)) extra.push((en ? 'variant ' : 'varian ') + x);
+      else if (Object.prototype.hasOwnProperty.call(map, x)) { if (map[x]) words.push(map[x]); }
+      else if (/^[A-Z]*\d+[A-Z\d]*$/.test(x)) extra.push((en ? 'code ' : 'kode ') + x);
       else words.push(x.charAt(0) + x.slice(1).toLowerCase());
     });
-    var stock = words.indexOf('standar'); if (stock === 0 && words.length > 1) words.push(words.shift());
-    if (words.length > 1 && (words[0] === 'depan' || words[0] === 'belakang')) { var dr = words.shift(); words.splice(1, 0, dr); }
+    var stockW = en ? 'stock' : 'standar', fW = en ? 'front' : 'depan', rW = en ? 'rear' : 'belakang';
+    var stock = words.indexOf(stockW); if (stock === 0 && words.length > 1) words.push(words.shift());
+    if (!en && words.length > 1 && (words[0] === fW || words[0] === rW)) { var dr = words.shift(); words.splice(1, 0, dr); }
     var out = words.join(' ') || 'Part';
     return cap(out) + (extra.length ? ' · ' + extra.join(', ') : '');
   }
@@ -193,6 +206,15 @@
       else if (dir === '_Brakes') { part.cat = 'Rem'; part.name = idn(segs[1].split('_')); }
       else if (dir.charAt(0) === '_') { part.cat = 'Lainnya'; part.name = idn(segs[segs.length - 1].split('_')); }
       else { part.cat = 'Body & eksterior'; part.name = idn(stripModel(segs[1], dir)); }
+      (function () {
+        var tk = null;
+        if (dir === '_Interior') tk = stripModel(segs[segs.length - 1], mainDir);
+        else if (dir === '_Lugs') tk = segs[1].split('_').slice(1);
+        else if (dir === '_Dampers' || dir === '_Brakes') tk = segs[1].split('_');
+        else if (dir.charAt(0) === '_') tk = segs[segs.length - 1].split('_');
+        else tk = stripModel(segs[1], dir);
+        part.nameEn = idn(tk, true);
+      })();
       if (seen[part.raw] && part.cat !== 'Body & eksterior') { continue; }
       seen[part.raw] = 1;
       info.parts.push(part);

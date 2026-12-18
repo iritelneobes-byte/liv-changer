@@ -367,17 +367,63 @@ function save(t,n,st){writeTxt(t,n,function(l){say(st,T('saved')+l)},function(){
 /* satu file .txt untuk satu replay: semua mobil, body & window */
 function replayName(){var n=($('fn').textContent||'replay').replace(/\.[^.]*$/,'').replace(/[^\w\-]+/g,'_');return (n||'replay')+'.txt'}
 function replayTxt(){
+  /* .txt export: always English, one section per car, blank gap between cars */
   var opts={swapFlag:$('swapFlag').checked,bracket:$('bracket').value},out=[],has=false;
-  out.push('# FR Livery Extractor','# '+$('fn').textContent,'# '+cars.length+' '+T('cars'),'');
+  var W=56,HR=new Array(W+1).join('═'),LN=new Array(W+1).join('─');
+  function clean(x){return String(x==null?'':x).replace(/_+/g,' ').replace(/\s+/g,' ').trim()}
+  function carName(c){var m=/^Mobil (\d+)$/.exec(c.label);return m?'Car '+m[1]:clean(c.label)}
+  function kv(k,v){if(v===null||v===undefined||v==='')return;out.push('   '+(k+'          ').slice(0,10)+': '+v)}
+  var fname=($('fn').textContent||'replay');
+  out.push(HR,'   FR LEGENDS · LIVERY EXTRACTOR',HR);
+  out.push('   Replay    : '+fname);
+  out.push('   Cars      : '+cars.length);
+  if(inf){out.push('   Duration  : ~'+mmss(inf.seconds));out.push('   Frames    : '+inf.frames)}
+  out.push(HR,'','');
   cars.forEach(function(c,i){
     var inf2=c.info||{};
-    out.push('=== '+(i+1)+'/'+cars.length+' · '+lbl(c)+(inf2.player?' · '+inf2.player:'')+(inf2.title?' · '+inf2.title:'')+' ===','');
-    if(!c.blocks.length)out.push('('+T('notIn')+')','');
+    out.push(HR);
+    out.push('   CAR '+(i+1)+' / '+cars.length+(/^Mobil \d+$/.test(c.label)?'':'  ·  '+carName(c).toUpperCase()));
+    out.push(HR,'');
+    /* ---- car details ---- */
+    out.push('   [ CAR DETAILS ]');
+    kv('Owner',clean(inf2.player));
+    kv('Title',clean(inf2.title));
+    kv('Model',clean(inf2.modelName||inf2.model)+(inf2.model&&inf2.modelName&&inf2.modelName!==inf2.model?' ('+clean(inf2.model)+')':''));
+    if(inf2.engine)kv('Engine',clean(inf2.engine.name)+(inf2.engine.kit!==null&&inf2.engine.kit!==undefined?'  ·  Kit '+inf2.engine.kit:''));
+    var r=(inf2.rimNames||[]).map(clean);
+    if(r.length){
+      var u={};r.forEach(function(x){u[x]=(u[x]||0)+1});var ks=Object.keys(u);
+      if(ks.length===1)kv('Rim',ks[0]+'  (x'+r.length+')');
+      else if(r.length===4){kv('Rim Front',r[0]===r[1]?r[0]+'  (x2)':r[0]+' / '+r[1]);kv('Rim Rear',r[2]===r[3]?r[2]+'  (x2)':r[2]+' / '+r[3])}
+      else kv('Rim',ks.map(function(x){return x+' (x'+u[x]+')'}).join(' + '));
+    }
+    if(inf2.paint){
+      kv('Paint',(inf2.paint.rgb?hex(inf2.paint.rgb)+' (approx.)':'unknown'));
+      var mt=clean((inf2.paint.mat||'').replace(/^CarPaint/,''));kv('Finish',mt||'Default');
+    }
+    /* ---- parts list ---- */
+    if(inf2.parts&&inf2.parts.length){
+      var CATEN={'Body & eksterior':'Body & Exterior','Interior':'Interior','Baut roda':'Wheel Lugs','Suspensi':'Suspension','Rem':'Brakes','Lainnya':'Other'};
+      var order=['Body & eksterior','Interior','Baut roda','Suspensi','Rem','Lainnya'],g={};
+      inf2.parts.forEach(function(p){(g[p.cat]=g[p.cat]||[]).push(p)});
+      out.push('','   [ PARTS ]');
+      order.concat(Object.keys(g).filter(function(k){return order.indexOf(k)<0})).forEach(function(k){
+        if(!g[k])return;
+        out.push('   '+(CATEN[k]||k));
+        g[k].forEach(function(p){out.push('      - '+clean(p.nameEn||p.name))});
+      });
+    }
+    out.push('');
+    /* ---- livery data ---- */
+    if(!c.blocks.length)out.push('   (This car\u2019s livery is not inside the replay \u2013 it is probably stored on the server, so it cannot be extracted.)','');
     c.blocks.forEach(function(b){
       has=true;
-      out.push('--- '+(b.role==='body'?'Body':b.role==='window'?'Window':'Extra')+' ('+(b.layers-1)+' '+T('layer')+') ---');
+      out.push(LN);
+      out.push('   LIVERY · '+(b.role==='body'?'BODY':b.role==='window'?'WINDOW':'EXTRA')+'  ('+(b.layers-1)+' layers)');
+      out.push(LN);
       out.push(FRLivery.format(buf,b,opts).replace(/\n$/,''),'');
     });
+    out.push('','');
   });
   return has?out.join('\n'):null;
 }
